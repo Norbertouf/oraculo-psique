@@ -24,7 +24,7 @@ export class LLMError extends Error {
 export interface LLMAdapter {
   readonly provider: ProveedorLLM;
   readonly label: string;
-  generate(prompt: string, apiKey: string): Promise<string>;
+  generate(prompt: string, apiKey: string, model?: string): Promise<string>;
 }
 
 const REQUEST_TIMEOUT_MS = 25000;
@@ -98,4 +98,48 @@ export async function executeProviderFetch(
   }
 
   return response.json();
+}
+
+interface ChatCompletionResponse {
+  choices?: Array<{
+    message?: {
+      content?: string;
+    };
+  }>;
+}
+
+/**
+ * Helper compartido para proveedores compatibles con el esquema OpenAI Chat Completions.
+ */
+export async function executeOpenAICompatibleChat(
+  provider: ProveedorLLM,
+  providerDisplayName: string,
+  endpoint: string,
+  model: string,
+  prompt: string,
+  apiKey: string,
+): Promise<string> {
+  const cleanKey = apiKey.trim();
+  if (!cleanKey) {
+    throw new LLMError('INVALID_KEY', provider, `Introduce tu API Key de ${providerDisplayName}.`);
+  }
+
+  const data = (await executeProviderFetch(provider, endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${cleanKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: LLM_TEMPERATURE,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+  })) as ChatCompletionResponse;
+
+  const text = data.choices?.[0]?.message?.content?.trim();
+  if (!text) {
+    throw new LLMError('EMPTY_RESPONSE', provider, `${providerDisplayName} devolvió una respuesta vacía.`);
+  }
+  return text;
 }

@@ -65,10 +65,48 @@ export const ApiKeyGuideModal: React.FC<ApiKeyGuideModalProps> = ({ isOpen, onCl
             </li>
           </ol>
 
-          <p className="text-xs text-muted">
-            También puedes usar claves propias de <strong>OpenAI</strong> (<code className="font-mono">gpt-4o-mini</code>)
-            o <strong>Groq</strong> (<code className="font-mono">llama-3.3-70b-versatile</code>).
-          </p>
+          <div className="space-y-2 border-t border-obsidianBorder pt-3 text-xs text-muted">
+            <p className="font-semibold text-parchment/90">Otros proveedores compatibles (BYOK):</p>
+            <ul className="list-disc space-y-1 pl-4">
+              <li>
+                <strong>Anthropic (Claude 3.5):</strong>{' '}
+                <a
+                  href="https://console.anthropic.com/settings/keys"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold underline hover:text-gold-bright"
+                >
+                  console.anthropic.com/settings/keys
+                </a>
+              </li>
+              <li>
+                <strong>DeepSeek (deepseek-chat):</strong>{' '}
+                <a
+                  href="https://platform.deepseek.com/api_keys"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold underline hover:text-gold-bright"
+                >
+                  platform.deepseek.com/api_keys
+                </a>
+              </li>
+              <li>
+                <strong>Mistral (mistral-small-latest):</strong>{' '}
+                <a
+                  href="https://console.mistral.ai/api-keys"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold underline hover:text-gold-bright"
+                >
+                  console.mistral.ai/api-keys
+                </a>
+              </li>
+              <li>
+                <strong>OpenAI</strong> (<code className="font-mono">gpt-4o-mini</code>) y{' '}
+                <strong>Groq</strong> (<code className="font-mono">llama-3.3-70b-versatile</code>).
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div className="mt-5 flex justify-end">

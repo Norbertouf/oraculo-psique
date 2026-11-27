@@ -2,7 +2,7 @@
 
 **Inteligencia Arquetípica y Tarot Evolutivo** · **Noruf_Labs**
 
-Aplicación web estática (*Single Page Application*), móvil-first y **100 % privada en el navegador**, diseñada para funcionar sin servidores ni claves API mediante un motor heurístico local, con soporte opcional **BYOK** (*Bring Your Own Key*) para Google Gemini, OpenAI y Groq.
+Aplicación web estática (*Single Page Application*), móvil-first y **100 % privada en el navegador**, diseñada para funcionar sin servidores ni claves API mediante un motor heurístico local, con soporte opcional **BYOK** (*Bring Your Own Key*) para Google Gemini, OpenAI, Groq, Anthropic, DeepSeek y Mistral.
 
 > ⚠️ **Advertencia de honestidad:** El tarot no es una ciencia demostrada. Considéralo una herramienta de entretenimiento introspectivo y reflexión simbólica.
 
@@ -15,7 +15,13 @@ Aplicación web estática (*Single Page Application*), móvil-first y **100 % pr
   - ✨ **Tradición Mística:** Lectura simbólica clásica, tendencias y augurio tradicional.
 - **Jerarquía Protagonista + Debate en Grupo:** Veredicto tajante arriba del todo (`SÍ · CAMINO ABIERTO`, `NO · FRENO ACTIVO` o `SÍ, CON ESTA CONDICIÓN` en ≤ 15 palabras), seguido de cartas vectoriales SVG interactivas, relato en 3 bloques (*La Escena*, *La Verdad Incómoda / El Giro*, *El Cierre*) y una pregunta provocadora final para comentar en la mesa.
 - **Barajado Criptográfico Real:** Basado en `crypto.getRandomValues` con *rejection sampling* (sin sesgo de módulo) y 25 % de probabilidad de cartas invertidas cuando está habilitado.
-- **Modo IA Opcional (BYOK):** Adaptadores directos desde navegador (`fetch`) para **Google Gemini**, **OpenAI (`gpt-4o-mini`)** y **Groq**, con claves guardadas solo en `sessionStorage` por defecto y *fallback* automático al motor local ante cualquier fallo.
+- **Modo IA Opcional (BYOK) con 6 Proveedores y Selector de Modelos:** Adaptadores directos desde navegador (`fetch`) con claves guardadas solo en `sessionStorage` por defecto, *fallback* automático al motor local ante cualquier fallo y selector de modelo que preselecciona siempre la opción más económica por defecto:
+  - **Google Gemini:** `gemini-3.5-flash-lite` *(Gratis / Más barato)* · `gemini-3.5-flash`
+  - **OpenAI:** `gpt-4o-mini` *(Más barato)* · `gpt-4o`
+  - **Groq:** `llama-3.1-8b-instant` *(Gratis / Más barato)* · `llama-3.3-70b-versatile`
+  - **Anthropic (Claude 3.5):** `claude-3-5-haiku-latest` *(Más barato)* · `claude-3-5-sonnet-latest`
+  - **DeepSeek:** `deepseek-chat` *(Más barato)* · `deepseek-reasoner`
+  - **Mistral:** `mistral-small-latest` *(Más barato)* · `mistral-large-latest`
 - **Diario Privado y Exportación:** Historial cronológico en `localStorage`, descarga directa en Markdown (`.md`) mediante `Blob` nativo e impresión limpia a PDF mediante `@media print`.
 
 ---

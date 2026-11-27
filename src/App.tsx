@@ -4,6 +4,7 @@ import { drawArcanos } from './core/cryptoShuffle';
 import { generateLocalReading } from './core/localEngine';
 import { buildMasterPrompt } from './core/promptBuilder';
 import { getLLMAdapter } from './services/llm/llmFactory';
+import { getDefaultModelForProvider } from './services/llm/modelsCatalog';
 import { LLMError } from './services/llm/types';
 import {
   clearJournal,
@@ -49,6 +50,7 @@ export function App(): React.ReactElement {
     tipoTirada: '3-cartas',
     permitirInvertidas: true,
     proveedor: 'gemini',
+    modelo: getDefaultModelForProvider('gemini'),
     apiKey: loadApiKey('gemini'),
     recordarClave: getRememberKeyFlag(),
   }));
@@ -69,7 +71,11 @@ export function App(): React.ReactElement {
     setConfig((prev) => {
       if (prev.proveedor !== next.proveedor) {
         const storedKey = loadApiKey(next.proveedor);
-        return { ...next, apiKey: storedKey };
+        return {
+          ...next,
+          modelo: getDefaultModelForProvider(next.proveedor),
+          apiKey: storedKey,
+        };
       }
       saveApiKey(next.proveedor, next.apiKey, next.recordarClave);
       return next;
@@ -119,7 +125,7 @@ export function App(): React.ReactElement {
       try {
         const prompt = buildMasterPrompt(pregunta, config.enfoque, cartasList);
         const adapter = getLLMAdapter(config.proveedor);
-        const md = await adapter.generate(prompt, config.apiKey);
+        const md = await adapter.generate(prompt, config.apiKey, config.modelo);
         const res = buildLecturaObject(cartasList, md, config.proveedor);
         setLecturaActual(res);
         setIsSaved(false);
@@ -133,7 +139,15 @@ export function App(): React.ReactElement {
         setFase('resultado');
       }
     },
-    [buildLecturaObject, config.apiKey, config.enfoque, config.motor, config.proveedor, pregunta],
+    [
+      buildLecturaObject,
+      config.apiKey,
+      config.enfoque,
+      config.modelo,
+      config.motor,
+      config.proveedor,
+      pregunta,
+    ],
   );
 
   const handleBarajar = () => {

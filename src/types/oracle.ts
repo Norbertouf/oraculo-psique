@@ -4,7 +4,7 @@ export type TipoTirada = '1-carta' | '3-cartas';
 
 export type MotorLectura = 'local' | 'byok';
 
-export type ProveedorLLM = 'gemini' | 'openai' | 'groq';
+export type ProveedorLLM = 'gemini' | 'openai' | 'groq' | 'anthropic' | 'deepseek' | 'mistral';
 
 export type PosicionTirada =
   | 'Eje Central'
@@ -77,6 +77,7 @@ export interface ConfiguracionOraculo {
   tipoTirada: TipoTirada;
   permitirInvertidas: boolean;
   proveedor: ProveedorLLM;
+  modelo?: string;
   apiKey: string;
   recordarClave: boolean;
 }

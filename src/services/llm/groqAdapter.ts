@@ -1,44 +1,19 @@
-import { executeProviderFetch, LLMError, LLM_TEMPERATURE, type LLMAdapter } from './types';
+import { executeOpenAICompatibleChat, type LLMAdapter } from './types';
 
-interface ChatCompletionResponse {
-  choices?: Array<{
-    message?: {
-      content?: string;
-    };
-  }>;
-}
+const DEFAULT_MODEL = 'llama-3.1-8b-instant';
 
 export class GroqAdapter implements LLMAdapter {
   readonly provider = 'groq' as const;
-  readonly label = 'Groq (llama-3.3-70b-versatile)';
+  readonly label = 'Groq (llama-3.1-8b-instant)';
 
-  async generate(prompt: string, apiKey: string): Promise<string> {
-    const cleanKey = apiKey.trim();
-    if (!cleanKey) {
-      throw new LLMError('INVALID_KEY', this.provider, 'Introduce tu API Key de Groq.');
-    }
-
-    const data = (await executeProviderFetch(
+  async generate(prompt: string, apiKey: string, model?: string): Promise<string> {
+    return executeOpenAICompatibleChat(
       this.provider,
+      'Groq',
       'https://api.groq.com/openai/v1/chat/completions',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${cleanKey}`,
-        },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          temperature: LLM_TEMPERATURE,
-          messages: [{ role: 'user', content: prompt }],
-        }),
-      },
-    )) as ChatCompletionResponse;
-
-    const text = data.choices?.[0]?.message?.content?.trim();
-    if (!text) {
-      throw new LLMError('EMPTY_RESPONSE', this.provider, 'Groq devolvió una respuesta vacía.');
-    }
-    return text;
+      model?.trim() || DEFAULT_MODEL,
+      prompt,
+      apiKey,
+    );
   }
 }

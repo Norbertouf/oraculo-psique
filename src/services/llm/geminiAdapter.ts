@@ -8,18 +8,20 @@ interface GeminiResponse {
   }>;
 }
 
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+
 export class GeminiAdapter implements LLMAdapter {
   readonly provider = 'gemini' as const;
-  readonly label = 'Google Gemini (gemini-2.5-flash)';
+  readonly label = 'Google Gemini (gemini-3.5-flash-lite)';
 
-  async generate(prompt: string, apiKey: string): Promise<string> {
+  async generate(prompt: string, apiKey: string, model?: string): Promise<string> {
     const cleanKey = apiKey.trim();
     if (!cleanKey) {
       throw new LLMError('INVALID_KEY', this.provider, 'Introduce tu API Key de Google AI Studio.');
     }
 
-    const endpoint =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    const activeModel = model?.trim() || DEFAULT_MODEL;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent`;
 
     const data = (await executeProviderFetch(this.provider, endpoint, {
       method: 'POST',

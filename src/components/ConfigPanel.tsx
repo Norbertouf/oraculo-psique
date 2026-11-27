@@ -1,5 +1,51 @@
 import React, { useState } from 'react';
+import { getDefaultModelForProvider, LLM_MODELS_BY_PROVIDER } from '../services/llm/modelsCatalog';
 import type { ConfiguracionOraculo, EnfoqueOraculo, MotorLectura, ProveedorLLM, TipoTirada } from '../types/oracle';
+
+const PROVIDER_META: Record<
+  ProveedorLLM,
+  { optionLabel: string; keyLabel: string; placeholder: string }
+> = {
+  gemini: {
+    optionLabel: 'Google Gemini (Gratis)',
+    keyLabel: 'GEMINI',
+    placeholder: 'AIza...',
+  },
+  openai: {
+    optionLabel: 'OpenAI (gpt-4o-mini)',
+    keyLabel: 'OPENAI',
+    placeholder: 'sk-...',
+  },
+  groq: {
+    optionLabel: 'Groq (Llama 3.3 70B)',
+    keyLabel: 'GROQ',
+    placeholder: 'gsk_...',
+  },
+  anthropic: {
+    optionLabel: 'Anthropic (Claude 3.5)',
+    keyLabel: 'ANTHROPIC',
+    placeholder: 'sk-ant-...',
+  },
+  deepseek: {
+    optionLabel: 'DeepSeek (deepseek-chat)',
+    keyLabel: 'DEEPSEEK',
+    placeholder: 'sk-...',
+  },
+  mistral: {
+    optionLabel: 'Mistral (mistral-small)',
+    keyLabel: 'MISTRAL',
+    placeholder: 'Clave API de Mistral...',
+  },
+};
+
+const PROVIDER_LIST: ProveedorLLM[] = [
+  'gemini',
+  'openai',
+  'groq',
+  'anthropic',
+  'deepseek',
+  'mistral',
+];
 
 interface ConfigPanelProps {
   config: ConfiguracionOraculo;
@@ -171,7 +217,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="llm-provider" className="mb-1 block text-xs text-muted">
                 Proveedor
@@ -183,15 +229,36 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 onChange={(e) => update('proveedor', e.target.value as ProveedorLLM)}
                 className="w-full rounded-lg border border-obsidianBorder bg-obsidianLight px-3 py-2 text-sm text-parchment focus:border-gold focus:outline-none"
               >
-                <option value="gemini">Google Gemini (Gratis)</option>
-                <option value="openai">OpenAI (gpt-4o-mini)</option>
-                <option value="groq">Groq (Llama 3.3 70B)</option>
+                {PROVIDER_LIST.map((p) => (
+                  <option key={p} value={p}>
+                    {PROVIDER_META[p].optionLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="llm-model" className="mb-1 block text-xs text-muted">
+                Modelo
+              </label>
+              <select
+                id="llm-model"
+                disabled={disabled}
+                value={config.modelo || getDefaultModelForProvider(config.proveedor)}
+                onChange={(e) => update('modelo', e.target.value)}
+                className="w-full rounded-lg border border-obsidianBorder bg-obsidianLight px-3 py-2 text-sm text-parchment focus:border-gold focus:outline-none"
+              >
+                {LLM_MODELS_BY_PROVIDER[config.proveedor].map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div className="sm:col-span-2">
               <label htmlFor="llm-apikey" className="mb-1 block text-xs text-muted">
-                API Key ({config.proveedor.toUpperCase()})
+                API Key ({PROVIDER_META[config.proveedor].keyLabel})
               </label>
               <div className="flex gap-2">
                 <input
@@ -200,13 +267,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   disabled={disabled}
                   value={config.apiKey}
                   onChange={(e) => update('apiKey', e.target.value)}
-                  placeholder={
-                    config.proveedor === 'gemini'
-                      ? 'AIza...'
-                      : config.proveedor === 'groq'
-                        ? 'gsk_...'
-                        : 'sk-...'
-                  }
+                  placeholder={PROVIDER_META[config.proveedor].placeholder}
                   autoComplete="off"
                   spellCheck={false}
                   className="w-full rounded-lg border border-obsidianBorder bg-obsidianLight px-3 py-2 font-mono text-sm text-parchment placeholder:text-muted/50 focus:border-gold focus:outline-none"
