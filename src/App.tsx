@@ -29,6 +29,7 @@ import type {
 import { Header } from './components/Header';
 import { ConfigPanel } from './components/ConfigPanel';
 import { ApiKeyGuideModal } from './components/ApiKeyGuideModal';
+import { OracleGuideModal } from './components/OracleGuideModal';
 import { ReadingRitual } from './components/ReadingRitual';
 import { ReadingResult } from './components/ReadingResult';
 import { JournalDrawer } from './components/JournalDrawer';
@@ -66,6 +67,7 @@ export function App(): React.ReactElement {
   const [isSaved, setIsSaved] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isOracleGuideOpen, setIsOracleGuideOpen] = useState(false);
 
   const handleConfigChange = useCallback((next: ConfiguracionOraculo) => {
     setConfig((prev) => {
@@ -227,10 +229,14 @@ export function App(): React.ReactElement {
   };
 
   return (
-    <div className="min-h-screen bg-obsidian text-parchment">
-      <Header journalCount={journal.length} onOpenJournal={() => setIsJournalOpen(true)} />
+    <div className="flex min-h-screen flex-col bg-obsidian text-parchment">
+      <Header
+        journalCount={journal.length}
+        onOpenJournal={() => setIsJournalOpen(true)}
+        onOpenOracleGuide={() => setIsOracleGuideOpen(true)}
+      />
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6 sm:py-8">
         {fase !== 'resultado' && (
           <ConfigPanel
             config={config}
@@ -298,6 +304,7 @@ export function App(): React.ReactElement {
       />
 
       <ApiKeyGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+      <OracleGuideModal isOpen={isOracleGuideOpen} onClose={() => setIsOracleGuideOpen(false)} />
     </div>
   );
 }

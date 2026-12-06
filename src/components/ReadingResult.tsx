@@ -155,6 +155,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
             {cartas.map((carta, idx) => (
               <TarotCardSvg
                 key={`${carta.arcano.id}-${idx}`}
+                arcanoId={carta.arcano.id}
                 simbolo={carta.arcano.simboloSvg}
                 numeroRomano={carta.arcano.numeroRomano}
                 nombre={carta.arcano.nombre}

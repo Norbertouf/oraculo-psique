@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface TarotCardSvgProps {
+  arcanoId?: string;
   simbolo: string;
   numeroRomano: string;
   nombre: string;
@@ -219,6 +220,7 @@ function renderArcanaGlyph(simbolo: string): React.ReactNode {
 }
 
 export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
+  arcanoId,
   simbolo,
   numeroRomano,
   nombre,
@@ -228,6 +230,16 @@ export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
   posicion,
   onClick,
 }) => {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [arcanoId]);
+
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const imgSrc = arcanoId !== undefined ? `${normalizedBase}cards/${arcanoId}.webp` : null;
+  const showIllustration = Boolean(revelada && imgSrc && !imgError);
   if (!revelada) {
     return (
       <button
@@ -275,46 +287,61 @@ export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
         </span>
       </div>
 
-      <svg
-        viewBox="0 0 120 170"
-        className="h-48 w-36 rounded-lg border border-gold/50 bg-obsidian"
-        fill="none"
-        stroke="#D4AF37"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="5" y="5" width="110" height="160" rx="4" strokeOpacity="0.55" />
-        <rect x="10" y="10" width="100" height="150" rx="2" strokeOpacity="0.25" />
-        <g transform={invertida ? 'rotate(180 60 68)' : undefined}>
-          {renderArcanaGlyph(simbolo)}
-        </g>
-        <text
-          x="60"
-          y="134"
-          textAnchor="middle"
-          fill="#D4AF37"
-          stroke="none"
-          fontSize="10"
-          fontFamily="Georgia, serif"
-          letterSpacing="1.5"
+      {showIllustration && imgSrc ? (
+        <div className="h-48 w-36 overflow-hidden rounded-lg border border-gold/60 bg-obsidian p-1 shadow-inner">
+          <img
+            src={imgSrc}
+            alt={`${nombre} — ${arquetipo}`}
+            onError={() => setImgError(true)}
+            className={`h-full w-full rounded-md object-cover transition-transform duration-200 ${
+              invertida ? 'rotate-180' : ''
+            }`}
+          />
+        </div>
+      ) : (
+        <svg
+          viewBox="0 0 120 170"
+          className="h-48 w-36 rounded-lg border border-gold/50 bg-obsidian"
+          fill="none"
+          stroke="#D4AF37"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          {numeroRomano}
-        </text>
-        <text
-          x="60"
-          y="150"
-          textAnchor="middle"
-          fill="#e6e4dc"
-          stroke="none"
-          fontSize="8.5"
-          fontFamily="Georgia, serif"
-        >
-          {nombre.toUpperCase()}
-        </text>
-      </svg>
+          <rect x="5" y="5" width="110" height="160" rx="4" strokeOpacity="0.55" />
+          <rect x="10" y="10" width="100" height="150" rx="2" strokeOpacity="0.25" />
+          <g transform={invertida ? 'rotate(180 60 68)' : undefined}>
+            {renderArcanaGlyph(simbolo)}
+          </g>
+          <text
+            x="60"
+            y="134"
+            textAnchor="middle"
+            fill="#D4AF37"
+            stroke="none"
+            fontSize="10"
+            fontFamily="Georgia, serif"
+            letterSpacing="1.5"
+          >
+            {numeroRomano}
+          </text>
+          <text
+            x="60"
+            y="150"
+            textAnchor="middle"
+            fill="#e6e4dc"
+            stroke="none"
+            fontSize="8.5"
+            fontFamily="Georgia, serif"
+          >
+            {nombre.toUpperCase()}
+          </text>
+        </svg>
+      )}
 
-      <h3 className="mt-2 font-serif text-base font-semibold text-gold-bright">{nombre}</h3>
+      <h3 className="mt-2 font-serif text-base font-semibold text-gold-bright">
+        {showIllustration ? `${numeroRomano} · ${nombre}` : nombre}
+      </h3>
       <p className="text-xs italic text-muted">{arquetipo}</p>
     </div>
   );

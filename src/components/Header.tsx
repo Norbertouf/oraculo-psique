@@ -3,12 +3,17 @@ import React from 'react';
 interface HeaderProps {
   journalCount: number;
   onOpenJournal: () => void;
+  onOpenOracleGuide: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ journalCount, onOpenJournal }) => {
+export const Header: React.FC<HeaderProps> = ({
+  journalCount,
+  onOpenJournal,
+  onOpenOracleGuide,
+}) => {
   return (
     <header className="no-print border-b border-obsidianBorder bg-obsidian/90 backdrop-blur">
-      <div className="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-5">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-serif text-2xl font-bold tracking-wide text-gold-bright sm:text-3xl">
@@ -19,16 +24,27 @@ export const Header: React.FC<HeaderProps> = ({ journalCount, onOpenJournal }) =
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenJournal}
-            className="inline-flex items-center gap-2 rounded-lg border border-gold/40 bg-obsidianLight px-3.5 py-2 text-xs font-medium text-gold-bright transition hover:border-gold hover:bg-gold/10 sm:text-sm"
-          >
-            <span>📖 Diario</span>
-            <span className="rounded-full bg-gold/20 px-2 py-0.5 font-mono text-xs text-gold-bright">
-              {journalCount}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenOracleGuide}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-obsidianBorder bg-obsidianLight px-3 py-2 text-xs font-medium text-parchment transition hover:border-gold hover:text-gold-bright sm:text-sm"
+            >
+              <span aria-hidden="true">🛡️</span>
+              <span>¿Cómo funciona la lectura?</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenJournal}
+              className="inline-flex items-center gap-2 rounded-lg border border-gold/40 bg-obsidianLight px-3.5 py-2 text-xs font-medium text-gold-bright transition hover:border-gold hover:bg-gold/10 sm:text-sm"
+            >
+              <span>📖 Diario</span>
+              <span className="rounded-full bg-gold/20 px-2 py-0.5 font-mono text-xs text-gold-bright">
+                {journalCount}
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">

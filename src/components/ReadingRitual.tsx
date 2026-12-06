@@ -13,6 +13,23 @@ interface ReadingRitualProps {
   onRevelarTodas: () => void;
 }
 
+const MiniCardBack: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 120 170"
+    className={`absolute h-12 w-9 rounded border border-gold/40 bg-obsidian sm:h-14 sm:w-10 ${className}`}
+    fill="none"
+    stroke="#D4AF37"
+    strokeWidth="2.4"
+  >
+    <rect x="8" y="8" width="104" height="154" rx="5" strokeOpacity="0.5" />
+    <rect x="16" y="16" width="88" height="138" rx="3" strokeDasharray="4 4" strokeOpacity="0.35" />
+    <circle cx="60" cy="85" r="28" strokeOpacity="0.75" />
+    <polygon points="60,49 90,101 30,101" strokeOpacity="0.7" />
+    <polygon points="60,121 90,69 30,69" strokeOpacity="0.7" />
+    <circle cx="60" cy="85" r="6" fill="#D4AF37" fillOpacity="0.85" />
+  </svg>
+);
+
 export const ReadingRitual: React.FC<ReadingRitualProps> = ({
   pregunta,
   onPreguntaChange,
@@ -28,6 +45,27 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
   return (
     <section aria-label="Ritual de Consulta" className="no-print space-y-5">
       <div className="rounded-2xl border border-obsidianBorder bg-obsidianLight p-4 shadow-lg sm:p-5">
+        {fase === 'idle' && (
+          <div className="mb-3.5 flex items-center gap-3.5 border-b border-obsidianBorder/60 pb-3.5 sm:mb-4 sm:gap-5 sm:pb-4">
+            <div
+              aria-hidden="true"
+              className="relative flex h-14 w-16 shrink-0 items-center justify-center sm:h-16 sm:w-20"
+            >
+              <MiniCardBack className="-translate-x-2.5 -rotate-12 opacity-65" />
+              <MiniCardBack className="translate-x-2.5 rotate-12 opacity-65" />
+              <MiniCardBack className="z-10 border-gold/65 shadow-md shadow-gold/10" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold/80">
+                Mazo en reposo · 22 Arcanos Mayores
+              </p>
+              <p className="mt-0.5 font-serif text-sm italic text-parchment/90 sm:text-base">
+                Concéntrate en tu cuestión. El mazo aguarda en silencio.
+              </p>
+            </div>
+          </div>
+        )}
+
         <label htmlFor="pregunta-input" className="mb-2 block font-serif text-base font-semibold text-gold-bright">
           Formula tu consulta con honestidad (el espejo no miente):
         </label>
@@ -96,6 +134,7 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
             {cartas.map((carta, idx) => (
               <TarotCardSvg
                 key={`${carta.arcano.id}-${idx}`}
+                arcanoId={carta.arcano.id}
                 simbolo={carta.arcano.simboloSvg}
                 numeroRomano={carta.arcano.numeroRomano}
                 nombre={carta.arcano.nombre}
