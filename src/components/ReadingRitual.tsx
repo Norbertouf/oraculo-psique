@@ -42,7 +42,7 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
   onRevelarCarta,
   onRevelarTodas,
 }) => {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const todasReveladas = cartas.length > 0 && cartas.every((c) => c.revelada);
 
   const handleBarajarClick = () => {
@@ -79,22 +79,42 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
         <label htmlFor="pregunta-input" className="mb-2 block font-serif text-base font-semibold text-gold-bright">
           Formula tu consulta con honestidad (el espejo no miente):
         </label>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            ref={inputRef}
-            id="pregunta-input"
-            type="text"
-            value={pregunta}
-            disabled={fase === 'revelando' || fase === 'generando'}
-            onChange={(e) => onPreguntaChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && fase === 'idle') {
-                handleBarajarClick();
-              }
-            }}
-            placeholder="Ej. ¿Qué bloqueo me impide dar el siguiente paso profesional?"
-            className="w-full rounded-xl border border-obsidianBorder bg-obsidian px-4 py-3 text-sm text-parchment placeholder:text-muted/60 focus:border-gold focus:outline-none disabled:opacity-60"
-          />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <div className="relative w-full">
+            <textarea
+              ref={inputRef}
+              id="pregunta-input"
+              rows={2}
+              value={pregunta}
+              disabled={fase === 'revelando' || fase === 'generando'}
+              onChange={(e) => onPreguntaChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && fase === 'idle') {
+                  e.preventDefault();
+                  handleBarajarClick();
+                }
+              }}
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="Ej. ¿Qué bloqueo me impide dar el siguiente paso profesional?"
+              className="w-full resize-none rounded-xl border border-obsidianBorder bg-obsidian px-4 py-3 pr-10 text-sm text-parchment placeholder:text-muted/60 focus:border-gold focus:outline-none disabled:opacity-60"
+            />
+            {pregunta.length > 0 && fase === 'idle' && (
+              <button
+                type="button"
+                aria-label="Limpiar pregunta"
+                title="Limpiar pregunta"
+                onClick={() => {
+                  onPreguntaChange('');
+                  inputRef.current?.focus();
+                }}
+                className="absolute right-2.5 top-2.5 rounded-md px-1.5 py-0.5 text-xs text-muted transition hover:bg-obsidianLight hover:text-gold-bright"
+              >
+                ✕
+              </button>
+            )}
+          </div>
           {fase === 'idle' && (
             <button
               type="button"

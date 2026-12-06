@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface HeaderProps {
   journalCount: number;
   onNewReading: () => void;
   onOpenJournal: () => void;
+  onClearJournal?: () => void;
   onOpenOracleGuide: () => void;
 }
 
@@ -11,8 +12,16 @@ export const Header: React.FC<HeaderProps> = ({
   journalCount,
   onNewReading,
   onOpenJournal,
+  onClearJournal,
   onOpenOracleGuide,
 }) => {
+  const [confirmQuickClear, setConfirmQuickClear] = useState(false);
+
+  useEffect(() => {
+    if (journalCount === 0) {
+      setConfirmQuickClear(false);
+    }
+  }, [journalCount]);
   return (
     <header className="no-print border-b border-obsidianBorder bg-obsidian/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-5">
@@ -55,6 +64,42 @@ export const Header: React.FC<HeaderProps> = ({
                 {journalCount}
               </span>
             </button>
+
+            {journalCount > 0 && onClearJournal && (
+              !confirmQuickClear ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmQuickClear(true)}
+                  title="Tienes historial guardado en este dispositivo · Pulsar para borrar"
+                  aria-label="Borrar historial guardado en este dispositivo"
+                  className="inline-flex items-center gap-1 rounded-lg border border-red-500/35 bg-red-950/25 px-2.5 py-2 text-xs font-medium text-red-200 transition hover:border-red-400 hover:bg-red-950/50 sm:text-sm"
+                >
+                  <span aria-hidden="true">🗑️</span>
+                  <span className="hidden sm:inline">Borrar historial</span>
+                </button>
+              ) : (
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/50 bg-red-950/45 px-2.5 py-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClearJournal();
+                      setConfirmQuickClear(false);
+                    }}
+                    className="rounded bg-red-600 px-2 py-0.5 font-bold text-white hover:bg-red-500"
+                  >
+                    Sí, borrar todo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmQuickClear(false)}
+                    aria-label="Cancelar borrado"
+                    className="px-1 text-muted hover:text-parchment"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )
+            )}
           </div>
         </div>
 

@@ -15,7 +15,7 @@ import {
 } from './services/llm/modelsCatalog';
 import { LLMError } from './services/llm/types';
 import {
-  clearJournal,
+  clearAllUserHistory,
   deleteJournalEntry,
   getRememberKeyFlag,
   loadApiKey,
@@ -386,6 +386,12 @@ export function App(): React.ReactElement {
     setFase('idle');
   };
 
+  const handleClearAllHistory = () => {
+    clearAllUserHistory();
+    setJournal([]);
+    setIsSaved(false);
+  };
+
   const handleSaveToJournal = () => {
     if (!lecturaActual) return;
     const updated = saveJournalEntry(lecturaActual);
@@ -418,6 +424,7 @@ export function App(): React.ReactElement {
         journalCount={journal.length}
         onNewReading={handleNewReading}
         onOpenJournal={() => setIsJournalOpen(true)}
+        onClearJournal={handleClearAllHistory}
         onOpenOracleGuide={() => setIsOracleGuideOpen(true)}
       />
 
@@ -494,10 +501,7 @@ export function App(): React.ReactElement {
         onClose={() => setIsJournalOpen(false)}
         onSelectEntry={handleSelectJournalEntry}
         onDeleteEntry={(id) => setJournal(deleteJournalEntry(id))}
-        onClearAll={() => {
-          clearJournal();
-          setJournal([]);
-        }}
+        onClearAll={handleClearAllHistory}
         onExportAll={() => downloadJournalMarkdown(journal)}
       />
 

@@ -61,7 +61,38 @@ export function deleteJournalEntry(id: string): LecturaResultado[] {
 }
 
 export function clearJournal(): void {
-  localStorage.removeItem(JOURNAL_KEY);
+  try {
+    localStorage.removeItem(JOURNAL_KEY);
+  } catch {
+    // Ignorar errores de almacenamiento en navegación privada estricta
+  }
+}
+
+/**
+ * Borra todas las lecturas guardadas en el Diario (localStorage)
+ * y limpia cualquier rastro temporal de sesión (sessionStorage).
+ */
+export function clearAllUserHistory(): void {
+  try {
+    localStorage.removeItem(JOURNAL_KEY);
+  } catch {
+    // Ignorar errores de almacenamiento
+  }
+
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith('oraculo_psique_')) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach((k) => sessionStorage.removeItem(k));
+    }
+  } catch {
+    // Ignorar errores de almacenamiento
+  }
 }
 
 export function getRememberKeyFlag(): boolean {

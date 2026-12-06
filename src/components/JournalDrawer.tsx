@@ -60,6 +60,52 @@ export const JournalDrawer: React.FC<JournalDrawerProps> = ({
           </button>
         </div>
 
+        <div className="border-b border-obsidianBorder bg-obsidian/70 px-4 py-3">
+          <p className="text-[11px] leading-relaxed text-muted">
+            🔒 <strong className="text-parchment/90">Privacidad local:</strong> tus lecturas se
+            guardan solo en este dispositivo. Si vas a prestarlo, borra todo el historial aquí.
+          </p>
+
+          {entries.length > 0 && (
+            <div className="mt-2.5">
+              {!confirmClear ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="w-full rounded-lg border border-red-500/40 bg-red-950/30 px-3 py-1.5 text-xs font-semibold text-red-200 transition hover:border-red-400 hover:bg-red-950/55"
+                >
+                  🗑️ Borrar todo el historial
+                </button>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-500/50 bg-red-950/45 px-3 py-2">
+                  <span className="text-xs font-medium text-red-100">
+                    ¿Confirmar borrado total?
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClearAll();
+                        setConfirmClear(false);
+                      }}
+                      className="rounded-md bg-red-600 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-red-500"
+                    >
+                      Sí, borrar todo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(false)}
+                      className="text-xs text-muted hover:text-parchment"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         <div className="border-b border-obsidianBorder p-3">
           <input
             type="search"
@@ -136,36 +182,9 @@ export const JournalDrawer: React.FC<JournalDrawerProps> = ({
               >
                 ⬇️ Exportar todo (.md)
               </button>
-
-              {!confirmClear ? (
-                <button
-                  type="button"
-                  onClick={() => setConfirmClear(true)}
-                  className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-950/40"
-                >
-                  Borrar historial
-                </button>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClearAll();
-                      setConfirmClear(false);
-                    }}
-                    className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white"
-                  >
-                    Confirmar borrado
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmClear(false)}
-                    className="text-xs text-muted hover:text-parchment"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              )}
+              <span className="text-[11px] text-muted">
+                {entries.length} {entries.length === 1 ? 'lectura guardada' : 'lecturas guardadas'}
+              </span>
             </div>
           </div>
         )}
