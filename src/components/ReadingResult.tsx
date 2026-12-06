@@ -554,29 +554,37 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
       {/* 3. LECTURA LITERARIA + BOTONES DE ACCIÓN */}
       {lectura && (
         <article className="rounded-2xl border border-gold/40 bg-obsidianLight p-5 shadow-xl sm:p-7">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-obsidianBorder pb-3 text-xs text-muted">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="mb-4 space-y-1.5 border-b border-obsidianBorder pb-3 text-xs text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>
+                  Motor:{' '}
+                  <strong className="font-mono text-gold">
+                    {lectura.motorUsado === 'local'
+                      ? 'Motor Local Gratuito (Offline)'
+                      : `BYOK · ${lectura.motorUsado.toUpperCase()}`}
+                  </strong>
+                </span>
+                <span>
+                  Enfoque:{' '}
+                  <strong className="text-parchment/90">
+                    {lectura.enfoque === 'junguiano' ? 'Psicología Junguiana' : 'Tradición Mística'}
+                  </strong>
+                </span>
+              </div>
               <span>
-                Motor:{' '}
-                <strong className="font-mono text-gold">
-                  {lectura.motorUsado === 'local'
-                    ? 'Motor Local Gratuito (Offline)'
-                    : `BYOK · ${lectura.motorUsado.toUpperCase()}`}
-                </strong>
-              </span>
-              <span>
-                Enfoque:{' '}
-                <strong className="text-parchment/90">
-                  {lectura.enfoque === 'junguiano' ? 'Psicología Junguiana' : 'Tradición Mística'}
-                </strong>
+                {new Date(lectura.fechaIso).toLocaleString('es-ES', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
               </span>
             </div>
-            <span>
-              {new Date(lectura.fechaIso).toLocaleString('es-ES', {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              })}
-            </span>
+            {lectura.motorUsado === 'local' && (
+              <p className="text-[11px] italic text-muted/85">
+                Síntesis arquetípica básica offline · Conecta una clave gratuita de Google Gemini o
+                Groq para una lectura profunda con IA.
+              </p>
+            )}
           </div>
 
           <div className="space-y-4 text-sm leading-relaxed text-parchment/95 sm:text-base">

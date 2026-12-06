@@ -22,6 +22,16 @@ function formatEtiquetaCarta(carta: CartaExtraida): string {
   return `**${carta.arcano.nombre}** (*${carta.arcano.arquetipo}*, ${orientacion})`;
 }
 
+function getSombraOAdvertencia(carta: CartaExtraida): string {
+  return carta.invertida ? carta.arcano.esencia.upright : carta.arcano.esencia.reversed;
+}
+
+function lowerFirst(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  return `${trimmed.charAt(0).toLowerCase()}${trimmed.slice(1)}`;
+}
+
 /**
  * Motor Heurístico Offline (100% local, 0 peticiones de red).
  * Construye una lectura literaria en 3 bloques pensada para leer en voz alta
@@ -42,16 +52,20 @@ export function generateLocalReading(
   if (cartas.length === 1) {
     const carta = cartas[0];
     const contenido = getContenido(carta, enfoque);
-    const esencia = carta.invertida ? carta.arcano.esencia.reversed : carta.arcano.esencia.upright;
+    const sombra = getSombraOAdvertencia(carta);
     const veredicto = enforceMaxWords(contenido.veredictoBase, 15);
 
     const escena = esJunguiano
-      ? `Frente a tu pregunta (*"${preguntaLimpia}"*), el espejo deja sobre la mesa a ${formatEtiquetaCarta(carta)}. ${contenido.ejeCentral}`
-      : `Ante lo que pones en juego (*"${preguntaLimpia}"*), la escena se abre con ${formatEtiquetaCarta(carta)}. ${contenido.ejeCentral}`;
+      ? `Frente a tu pregunta (*"${preguntaLimpia}"*), lo visible sobre la mesa lo marca ${formatEtiquetaCarta(carta)}: ${contenido.presente} ${contenido.ejeCentral}`
+      : `Ante lo que pones en juego (*"${preguntaLimpia}"*), el tablero muestra en primer plano a ${formatEtiquetaCarta(carta)}: ${contenido.presente} ${contenido.ejeCentral}`;
 
-    const giro = esJunguiano
-      ? `Aquí está el ángulo que suele pasarse por alto: ${esencia} En concreto, ${contenido.presente.charAt(0).toLowerCase()}${contenido.presente.slice(1)} Si miras más allá del primer impulso, ${contenido.desenlace.charAt(0).toLowerCase()}${contenido.desenlace.slice(1)}`
-      : `El giro oculto detrás de esta carta señala un hecho concreto: ${esencia} Hoy mismo, ${contenido.presente.charAt(0).toLowerCase()}${contenido.presente.slice(1)} Y hacia delante, ${contenido.desenlace.charAt(0).toLowerCase()}${contenido.desenlace.slice(1)}`;
+    const giro = carta.invertida
+      ? esJunguiano
+        ? `La sombra que suele pasarse por alto es el potencial que estás dejando bloqueado: ${sombra} Si no corriges el rumbo, ${lowerFirst(contenido.desenlace)}`
+        : `El reverso oculto de esta señal recuerda lo que queda en suspenso mientras persiste el bloqueo: ${sombra} Hacia delante, ${lowerFirst(contenido.desenlace)}`
+      : esJunguiano
+        ? `La advertencia bajo la superficie está en la sombra de este mismo arquetipo —${lowerFirst(sombra)}— si confías demasiado en la inercia. En perspectiva, ${lowerFirst(contenido.desenlace)}`
+        : `El giro que conviene no ignorar es la cara adversa que acecha tras la señal —${lowerFirst(sombra)}— si bajas la guardia. A medio plazo, ${lowerFirst(contenido.desenlace)}`;
 
     const cierre = `${contenido.consejo}\n\n**Para comentar en la mesa:** ${contenido.preguntaMesa}`;
 
@@ -80,6 +94,7 @@ export function generateLocalReading(
     const k3 = getContenido(c3, enfoque);
     const k4 = getContenido(c4, enfoque);
     const k5 = getContenido(c5, enfoque);
+    const sombraCentral = getSombraOAdvertencia(c1);
 
     const veredictoBase =
       c3.invertida && !c5.invertida
@@ -90,12 +105,12 @@ export function generateLocalReading(
     const veredicto = enforceMaxWords(veredictoBase, 15);
 
     const escena = esJunguiano
-      ? `Ante tu encrucijada (*"${preguntaLimpia}"*), la **Situación Actual** queda retratada por ${formatEtiquetaCarta(c1)}: ${k1.presente} Si tomas el **Camino A**, el recorrido lo marca ${formatEtiquetaCarta(c2)} (${k2.ejeCentral}) y desemboca en ${formatEtiquetaCarta(c3)}: ${k3.desenlace}`
-      : `Frente a tu decisión (*"${preguntaLimpia}"*), la **Situación Actual** se abre bajo ${formatEtiquetaCarta(c1)}: ${k1.presente} El **Camino A** se despliega a través de ${formatEtiquetaCarta(c2)} (${k2.ejeCentral}) y culmina en ${formatEtiquetaCarta(c3)}: ${k3.desenlace}`;
+      ? `Ante tu encrucijada (*"${preguntaLimpia}"*), la **Situación Actual** la dibuja ${formatEtiquetaCarta(c1)}: ${k1.presente} Si eliges el **Camino A**, el recorrido pasa por ${formatEtiquetaCarta(c2)} (${k2.ejeCentral}) y desemboca en ${formatEtiquetaCarta(c3)}: ${k3.desenlace}`
+      : `Frente a tu decisión (*"${preguntaLimpia}"*), la **Situación Actual** se abre bajo ${formatEtiquetaCarta(c1)}: ${k1.presente} El **Camino A** avanza guiado por ${formatEtiquetaCarta(c2)} (${k2.ejeCentral}) y culmina en ${formatEtiquetaCarta(c3)}: ${k3.desenlace}`;
 
     const giro = esJunguiano
-      ? `El contraste decisivo surge al mirar el **Camino B**, donde el desarrollo recae en ${formatEtiquetaCarta(c4)} (${k4.ejeCentral}) y su desenlace apunta hacia ${formatEtiquetaCarta(c5)}: ${k5.desenlace} La tensión entre ${c3.arcano.nombre} y ${c5.arcano.nombre} deja al descubierto qué estás intentando proteger y qué precio te niegas a pagar.`
-      : `La otra cara del tablero aparece en el **Camino B**: avanza guiado por ${formatEtiquetaCarta(c4)} (${k4.ejeCentral}) y cierra su ciclo con ${formatEtiquetaCarta(c5)}: ${k5.desenlace} Al comparar el destino de ${c3.arcano.nombre} frente al de ${c5.arcano.nombre}, el augurio revela cuál de las dos rutas tiene viento a favor y cuál exige un peaje oculto.`;
+      ? `El ángulo incómodo aparece al contrastarlo con el **Camino B**, marcado por ${formatEtiquetaCarta(c4)} (${k4.presente}) hacia ${formatEtiquetaCarta(c5)}: ${k5.desenlace} La advertencia oculta en tu punto de partida (${c1.arcano.nombre}) —${lowerFirst(sombraCentral)}— revela qué precio estás evitando mirar al comparar ${c3.arcano.nombre} frente a ${c5.arcano.nombre}.`
+      : `La cara menos evidente del tablero surge en el **Camino B**, que se despliega con ${formatEtiquetaCarta(c4)} (${k4.presente}) y cierra con ${formatEtiquetaCarta(c5)}: ${k5.desenlace} La sombra que ronda tu posición inicial (${c1.arcano.nombre}) —${lowerFirst(sombraCentral)}— advierte cuál de los dos destinos (${c3.arcano.nombre} o ${c5.arcano.nombre}) esconde un peaje mayor.`;
 
     const preguntaDebate = k1.preguntaMesa || k3.preguntaMesa || k5.preguntaMesa;
     const cierre = `${k3.consejo} ${k5.consejo}\n\n**Para comentar en la mesa:** ${preguntaDebate}`;
@@ -122,6 +137,7 @@ export function generateLocalReading(
   const k1 = getContenido(c1, enfoque);
   const k2 = getContenido(c2, enfoque);
   const k3 = getContenido(c3, enfoque);
+  const sombraPresente = getSombraOAdvertencia(c2);
 
   const veredicto = enforceMaxWords(c3.invertida && !c2.invertida ? k2.veredictoBase : k3.veredictoBase, 15);
 
@@ -130,8 +146,8 @@ export function generateLocalReading(
     : `Al poner sobre la mesa *"${preguntaLimpia}"*, la historia viene marcada en su **Origen / Bloqueo** por ${formatEtiquetaCarta(c1)}: ${k1.origen} Ese antecedente desemboca directo en tu **Realidad Presente**, regida por ${formatEtiquetaCarta(c2)}: ${k2.presente}`;
 
   const giro = esJunguiano
-    ? `El verdadero giro aparece al cruzar esa tensión con el **Desenlace Potencial** que anuncia ${formatEtiquetaCarta(c3)}: ${k3.desenlace} Lo que parece un obstáculo externo en ${c2.arcano.nombre} es en realidad el peaje pendiente que arrastrabas desde ${c1.arcano.nombre}.`
-    : `La verdad menos evidente de esta tirada se revela en el contraste con el **Desenlace Potencial**, donde aguarda ${formatEtiquetaCarta(c3)}: ${k3.desenlace} Entre lo que empezó en ${c1.arcano.nombre} y lo que ocurre hoy con ${c2.arcano.nombre}, el tablero ya dejó claro dónde está la grieta.`;
+    ? `La advertencia oculta en ${c2.arcano.nombre} —${lowerFirst(sombraPresente)}— cobra sentido al cruzarla con el **Desenlace Potencial** que anuncia ${formatEtiquetaCarta(c3)}: ${k3.desenlace} Lo que parece un obstáculo externo es en realidad el peaje pendiente desde ${c1.arcano.nombre}.`
+    : `El matiz oculto tras ${c2.arcano.nombre} —${lowerFirst(sombraPresente)}— se revela al confrontarlo con el **Desenlace Potencial**, donde aguarda ${formatEtiquetaCarta(c3)}: ${k3.desenlace} Entre lo sembrado en ${c1.arcano.nombre} y este cierre, el tablero deja a la vista dónde está la grieta.`;
 
   const preguntaDebate = k3.preguntaMesa || k2.preguntaMesa;
   const cierre = `${k2.consejo} ${k3.consejo}\n\n**Para comentar en la mesa:** ${preguntaDebate}`;
