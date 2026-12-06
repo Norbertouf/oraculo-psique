@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   detectProviderFromApiKey,
   getDefaultModelForProvider,
@@ -56,6 +56,7 @@ interface ConfigPanelProps {
   onChange: (next: ConfiguracionOraculo) => void;
   onOpenGuide: () => void;
   disabled?: boolean;
+  resetKey?: number;
 }
 
 export const ConfigPanel: React.FC<ConfigPanelProps> = ({
@@ -63,9 +64,14 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   onChange,
   onOpenGuide,
   disabled = false,
+  resetKey = 0,
 }) => {
   const [showKey, setShowKey] = useState(false);
   const [autoDetectedNotice, setAutoDetectedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setShowKey(false);
+  }, [resetKey]);
 
   const update = <K extends keyof ConfiguracionOraculo>(
     key: K,

@@ -4,6 +4,36 @@ const JOURNAL_KEY = 'oraculo_psique_journal_v2';
 const SESSION_API_KEY_PREFIX = 'oraculo_psique_key_';
 const LOCAL_API_KEY_PREFIX = 'oraculo_psique_persisted_key_';
 const REMEMBER_FLAG_KEY = 'oraculo_psique_remember_key';
+const LAST_PROVIDER_KEY = 'oraculo_psique_last_provider';
+
+const VALID_PROVIDERS: readonly ProveedorLLM[] = [
+  'openai',
+  'gemini',
+  'anthropic',
+  'deepseek',
+  'groq',
+  'mistral',
+];
+
+export function loadLastProvider(): ProveedorLLM | null {
+  try {
+    const raw = localStorage.getItem(LAST_PROVIDER_KEY);
+    if (raw && (VALID_PROVIDERS as readonly string[]).includes(raw)) {
+      return raw as ProveedorLLM;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastProvider(provider: ProveedorLLM): void {
+  try {
+    localStorage.setItem(LAST_PROVIDER_KEY, provider);
+  } catch {
+    // Ignorar errores de almacenamiento en navegación privada estricta
+  }
+}
 
 export function loadJournal(): LecturaResultado[] {
   try {
@@ -60,12 +90,14 @@ export function saveApiKey(provider: ProveedorLLM, key: string, rememberOnDevice
     const clean = key.trim();
     if (clean) {
       sessionStorage.setItem(`${SESSION_API_KEY_PREFIX}${provider}`, clean);
+      saveLastProvider(provider);
     } else {
       sessionStorage.removeItem(`${SESSION_API_KEY_PREFIX}${provider}`);
     }
 
     if (rememberOnDevice) {
       localStorage.setItem(REMEMBER_FLAG_KEY, 'true');
+      saveLastProvider(provider);
       if (clean) {
         localStorage.setItem(`${LOCAL_API_KEY_PREFIX}${provider}`, clean);
       } else {

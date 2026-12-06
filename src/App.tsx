@@ -5,7 +5,10 @@ import { generateLocalReading } from './core/localEngine';
 import { buildMasterPrompt } from './core/promptBuilder';
 import { validateQuestionForShuffle } from './core/readingValidation';
 import { getLLMAdapter } from './services/llm/llmFactory';
-import { getDefaultModelForProvider } from './services/llm/modelsCatalog';
+import {
+  detectProviderFromApiKey,
+  getDefaultModelForProvider,
+} from './services/llm/modelsCatalog';
 import { LLMError } from './services/llm/types';
 import {
   clearJournal,
@@ -13,8 +16,10 @@ import {
   getRememberKeyFlag,
   loadApiKey,
   loadJournal,
+  loadLastProvider,
   saveApiKey,
   saveJournalEntry,
+  saveLastProvider,
 } from './services/storageService';
 import {
   downloadJournalMarkdown,
@@ -45,17 +50,65 @@ function createReadingId(): string {
   return `lectura-${Date.now()}`;
 }
 
+const PROVIDER_SEARCH_ORDER: readonly ConfiguracionOraculo['proveedor'][] = [
+  'openai',
+  'gemini',
+  'anthropic',
+  'deepseek',
+  'groq',
+  'mistral',
+];
+
+function resolveInitialProviderAndKey(): {
+  proveedor: ConfiguracionOraculo['proveedor'];
+  modelo: string;
+  apiKey: string;
+} {
+  const lastProvider = loadLastProvider();
+  let proveedor: ConfiguracionOraculo['proveedor'] = lastProvider ?? 'gemini';
+  let apiKey = lastProvider ? loadApiKey(lastProvider) : '';
+
+  if (!apiKey.trim()) {
+    for (const candidate of PROVIDER_SEARCH_ORDER) {
+      const candidateKey = loadApiKey(candidate);
+      if (candidateKey.trim()) {
+        proveedor = candidate;
+        apiKey = candidateKey;
+        break;
+      }
+    }
+  }
+
+  if (apiKey.trim()) {
+    const detected = detectProviderFromApiKey(apiKey, proveedor);
+    if (detected && detected !== proveedor) {
+      proveedor = detected;
+    }
+  }
+
+  return {
+    proveedor,
+    modelo: getDefaultModelForProvider(proveedor),
+    apiKey,
+  };
+}
+
 export function App(): React.ReactElement {
-  const [config, setConfig] = useState<ConfiguracionOraculo>(() => ({
-    motor: 'byok',
-    enfoque: 'mistico',
-    tipoTirada: '1-carta',
-    permitirInvertidas: false,
-    proveedor: 'gemini',
-    modelo: getDefaultModelForProvider('gemini'),
-    apiKey: loadApiKey('gemini'),
-    recordarClave: getRememberKeyFlag(),
-  }));
+  const [config, setConfig] = useState<ConfiguracionOraculo>(() => {
+    const initialByok = resolveInitialProviderAndKey();
+    return {
+      motor: 'byok',
+      enfoque: 'mistico',
+      tipoTirada: '1-carta',
+      permitirInvertidas: false,
+      proveedor: initialByok.proveedor,
+      modelo: initialByok.modelo,
+      apiKey: initialByok.apiKey,
+      recordarClave: getRememberKeyFlag(),
+    };
+  });
+
+  const [newReadingSeq, setNewReadingSeq] = useState(0);
 
   const [pregunta, setPregunta] = useState('');
   const [cartas, setCartas] = useState<CartaExtraida[]>([]);
@@ -84,6 +137,9 @@ export function App(): React.ReactElement {
           };
         }
         const storedKey = loadApiKey(next.proveedor);
+        if (next.recordarClave || storedKey.trim()) {
+          saveLastProvider(next.proveedor);
+        }
         return {
           ...next,
           modelo: getDefaultModelForProvider(next.proveedor),
@@ -270,6 +326,7 @@ export function App(): React.ReactElement {
     setValidationMsg(null);
     setIsSaved(false);
     setFase('idle');
+    setNewReadingSeq((seq) => seq + 1);
   };
 
   const handleModifyQuestion = () => {
@@ -324,6 +381,7 @@ export function App(): React.ReactElement {
             onChange={handleConfigChange}
             onOpenGuide={() => setIsGuideOpen(true)}
             disabled={fase === 'revelando' || fase === 'generando'}
+            resetKey={newReadingSeq}
           />
         )}
 
