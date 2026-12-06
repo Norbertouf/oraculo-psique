@@ -75,6 +75,14 @@ export function App(): React.ReactElement {
   const handleConfigChange = useCallback((next: ConfiguracionOraculo) => {
     setConfig((prev) => {
       if (prev.proveedor !== next.proveedor) {
+        const keyWasJustTypedOrPasted = next.apiKey !== prev.apiKey && next.apiKey.trim().length > 0;
+        if (keyWasJustTypedOrPasted) {
+          saveApiKey(next.proveedor, next.apiKey, next.recordarClave);
+          return {
+            ...next,
+            modelo: next.modelo || getDefaultModelForProvider(next.proveedor),
+          };
+        }
         const storedKey = loadApiKey(next.proveedor);
         return {
           ...next,

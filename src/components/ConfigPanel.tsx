@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
-import { getDefaultModelForProvider, LLM_MODELS_BY_PROVIDER } from '../services/llm/modelsCatalog';
+import {
+  detectProviderFromApiKey,
+  getDefaultModelForProvider,
+  LLM_MODELS_BY_PROVIDER,
+} from '../services/llm/modelsCatalog';
 import type { ConfiguracionOraculo, EnfoqueOraculo, MotorLectura, ProveedorLLM, TipoTirada } from '../types/oracle';
 
 const PROVIDER_META: Record<
@@ -61,12 +65,34 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   disabled = false,
 }) => {
   const [showKey, setShowKey] = useState(false);
+  const [autoDetectedNotice, setAutoDetectedNotice] = useState<string | null>(null);
 
   const update = <K extends keyof ConfiguracionOraculo>(
     key: K,
     value: ConfiguracionOraculo[K],
   ) => {
     onChange({ ...config, [key]: value });
+  };
+
+  const handleApiKeyChange = (nextKey: string) => {
+    const detected = detectProviderFromApiKey(nextKey, config.proveedor);
+    if (detected && detected !== config.proveedor) {
+      setAutoDetectedNotice(
+        `✨ Proveedor detectado automáticamente por el formato de tu clave (${PROVIDER_META[detected].keyLabel}).`,
+      );
+      onChange({
+        ...config,
+        proveedor: detected,
+        modelo: getDefaultModelForProvider(detected),
+        apiKey: nextKey,
+      });
+      return;
+    }
+
+    if (!nextKey.trim()) {
+      setAutoDetectedNotice(null);
+    }
+    update('apiKey', nextKey);
   };
 
   return (
@@ -227,7 +253,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 id="llm-provider"
                 disabled={disabled}
                 value={config.proveedor}
-                onChange={(e) => update('proveedor', e.target.value as ProveedorLLM)}
+                onChange={(e) => {
+                  setAutoDetectedNotice(null);
+                  update('proveedor', e.target.value as ProveedorLLM);
+                }}
                 className="w-full rounded-lg border border-obsidianBorder bg-obsidianLight px-3 py-2 text-sm text-parchment focus:border-gold focus:outline-none"
               >
                 {PROVIDER_LIST.map((p) => (
@@ -267,7 +296,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   type={showKey ? 'text' : 'password'}
                   disabled={disabled}
                   value={config.apiKey}
-                  onChange={(e) => update('apiKey', e.target.value)}
+                  onChange={(e) => handleApiKeyChange(e.target.value)}
                   placeholder={PROVIDER_META[config.proveedor].placeholder}
                   autoComplete="off"
                   spellCheck={false}
@@ -281,6 +310,11 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   {showKey ? 'Ocultar' : 'Ver'}
                 </button>
               </div>
+              {autoDetectedNotice && (
+                <p role="status" className="mt-1.5 text-xs text-gold-bright">
+                  {autoDetectedNotice}
+                </p>
+              )}
             </div>
           </div>
 

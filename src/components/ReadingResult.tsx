@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { getDefaultModelForProvider, LLM_MODELS_BY_PROVIDER } from '../services/llm/modelsCatalog';
+import {
+  detectProviderFromApiKey,
+  getDefaultModelForProvider,
+  LLM_MODELS_BY_PROVIDER,
+} from '../services/llm/modelsCatalog';
 import { loadApiKey } from '../services/storageService';
 import type {
   CartaExtraida,
@@ -124,6 +128,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   const [isBarOpen, setIsBarOpen] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [draftConfig, setDraftConfig] = useState<ConfiguracionOraculo>(config);
+  const [autoDetectedNotice, setAutoDetectedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     setDraftConfig(config);
@@ -132,12 +137,34 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   if (!lectura && !apiError) return null;
 
   const handleDraftProviderChange = (nextProvider: ProveedorLLM) => {
+    setAutoDetectedNotice(null);
     setDraftConfig((prev) => ({
       ...prev,
       proveedor: nextProvider,
       modelo: getDefaultModelForProvider(nextProvider),
       apiKey: loadApiKey(nextProvider),
     }));
+  };
+
+  const handleDraftApiKeyChange = (nextKey: string) => {
+    const detected = detectProviderFromApiKey(nextKey, draftConfig.proveedor);
+    if (detected && detected !== draftConfig.proveedor) {
+      setAutoDetectedNotice(
+        `✨ Proveedor detectado automáticamente por el formato de tu clave (${PROVIDER_META[detected].keyLabel}).`,
+      );
+      setDraftConfig((prev) => ({
+        ...prev,
+        proveedor: detected,
+        modelo: getDefaultModelForProvider(detected),
+        apiKey: nextKey,
+      }));
+      return;
+    }
+
+    if (!nextKey.trim()) {
+      setAutoDetectedNotice(null);
+    }
+    setDraftConfig((prev) => ({ ...prev, apiKey: nextKey }));
   };
 
   const hero = lectura ? parseHeroVerdict(lectura.markdown) : null;
@@ -472,9 +499,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                         type={showKey ? 'text' : 'password'}
                         disabled={isReinterpreting}
                         value={draftConfig.apiKey}
-                        onChange={(e) =>
-                          setDraftConfig((prev) => ({ ...prev, apiKey: e.target.value }))
-                        }
+                        onChange={(e) => handleDraftApiKeyChange(e.target.value)}
                         placeholder={PROVIDER_META[draftConfig.proveedor].placeholder}
                         autoComplete="off"
                         spellCheck={false}
@@ -488,6 +513,11 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                         {showKey ? 'Ocultar' : 'Ver'}
                       </button>
                     </div>
+                    {autoDetectedNotice && (
+                      <p role="status" className="mt-1 text-[11px] text-gold-bright">
+                        {autoDetectedNotice}
+                      </p>
+                    )}
                     {!draftConfig.apiKey.trim() && (
                       <p className="mt-1 text-[11px] text-muted">
                         Sin API Key se usará automáticamente el Motor Local Gratuito.

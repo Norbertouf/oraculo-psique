@@ -38,3 +38,25 @@ export const LLM_MODELS_BY_PROVIDER: Record<ProveedorLLM, readonly ModelOption[]
 export function getDefaultModelForProvider(provider: ProveedorLLM): string {
   return LLM_MODELS_BY_PROVIDER[provider][0].id;
 }
+
+/**
+ * Detecta automáticamente el proveedor de IA a partir del prefijo de la API Key.
+ * Respeta `'deepseek'` cuando se recibe un prefijo genérico `'sk-'`, ya que DeepSeek también usa `'sk-'`.
+ */
+export function detectProviderFromApiKey(
+  apiKey: string,
+  currentProvider?: ProveedorLLM,
+): ProveedorLLM | null {
+  const trimmed = apiKey.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith('AIza')) return 'gemini';
+  if (trimmed.startsWith('sk-ant-')) return 'anthropic';
+  if (trimmed.startsWith('gsk_')) return 'groq';
+  if (trimmed.startsWith('sk-proj-')) return 'openai';
+  if (trimmed.startsWith('sk-')) {
+    return currentProvider === 'deepseek' ? null : 'openai';
+  }
+
+  return null;
+}

@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProveedorLLM } from '../../../types/oracle';
 import { getLLMAdapter } from '../llmFactory';
-import { getDefaultModelForProvider, LLM_MODELS_BY_PROVIDER } from '../modelsCatalog';
+import {
+  detectProviderFromApiKey,
+  getDefaultModelForProvider,
+  LLM_MODELS_BY_PROVIDER,
+} from '../modelsCatalog';
 import { LLMError, LLM_TEMPERATURE } from '../types';
 
 const originalFetch = globalThis.fetch;
@@ -197,5 +201,17 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
     await expect(anthropic.generate('Hola', 'key')).rejects.toMatchObject({
       code: 'EMPTY_RESPONSE',
     });
+  });
+
+  it('detectProviderFromApiKey detecta el proveedor correcto según el prefijo y respeta DeepSeek', () => {
+    expect(detectProviderFromApiKey('AIzaSyD-12345')).toBe('gemini');
+    expect(detectProviderFromApiKey('  AIzaSyD-12345  ')).toBe('gemini');
+    expect(detectProviderFromApiKey('sk-ant-api03-xyz')).toBe('anthropic');
+    expect(detectProviderFromApiKey('gsk_1234567890')).toBe('groq');
+    expect(detectProviderFromApiKey('sk-proj-abcdef')).toBe('openai');
+    expect(detectProviderFromApiKey('sk-1234567890', 'gemini')).toBe('openai');
+    expect(detectProviderFromApiKey('sk-1234567890', 'deepseek')).toBeNull();
+    expect(detectProviderFromApiKey('clave-desconocida')).toBeNull();
+    expect(detectProviderFromApiKey('   ')).toBeNull();
   });
 });
