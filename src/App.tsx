@@ -61,7 +61,9 @@ export function App(): React.ReactElement {
   const [fase, setFase] = useState<'idle' | 'revelando' | 'generando' | 'resultado'>('idle');
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const [lecturaActual, setLecturaActual] = useState<LecturaResultado | null>(null);
+  const [isReinterpreting, setIsReinterpreting] = useState(false);
 
   const [journal, setJournal] = useState<LecturaResultado[]>(() => loadJournal());
   const [isSaved, setIsSaved] = useState(false);
@@ -89,12 +91,13 @@ export function App(): React.ReactElement {
       cartasList: readonly CartaExtraida[],
       markdown: string,
       motorUsado: LecturaResultado['motorUsado'],
+      overrideConfig?: Pick<ConfiguracionOraculo, 'enfoque' | 'tipoTirada'>,
     ): LecturaResultado => ({
       id: createReadingId(),
       fechaIso: new Date().toISOString(),
       pregunta: pregunta.trim(),
-      enfoque: config.enfoque,
-      tipoTirada: config.tipoTirada,
+      enfoque: overrideConfig?.enfoque ?? config.enfoque,
+      tipoTirada: overrideConfig?.tipoTirada ?? config.tipoTirada,
       motorUsado,
       cartas: cartasList.map((c) => ({
         id: c.arcano.id,
@@ -113,8 +116,15 @@ export function App(): React.ReactElement {
   const ejecutarLectura = useCallback(
     async (cartasList: readonly CartaExtraida[], forceLocal = false) => {
       setApiError(null);
+      setFallbackNotice(null);
 
-      if (forceLocal || config.motor === 'local' || !config.apiKey.trim()) {
+      const missingApiKey = !forceLocal && config.motor === 'byok' && !config.apiKey.trim();
+      if (forceLocal || config.motor === 'local' || missingApiKey) {
+        if (missingApiKey) {
+          setFallbackNotice(
+            'No se introdujo API Key: lectura generada con el Motor Local Gratuito.',
+          );
+        }
         const md = generateLocalReading(pregunta, config.enfoque, cartasList);
         const res = buildLecturaObject(cartasList, md, 'local');
         setLecturaActual(res);
@@ -152,9 +162,63 @@ export function App(): React.ReactElement {
     ],
   );
 
+  const handleReinterpretar = useCallback(
+    async (nuevoConfig: ConfiguracionOraculo) => {
+      if (cartas.length === 0 || isReinterpreting) return;
+
+      saveApiKey(nuevoConfig.proveedor, nuevoConfig.apiKey, nuevoConfig.recordarClave);
+      setConfig(nuevoConfig);
+      setApiError(null);
+      setFallbackNotice(null);
+      setIsReinterpreting(true);
+
+      const tipoActual: ConfiguracionOraculo['tipoTirada'] =
+        cartas.length === 1 ? '1-carta' : cartas.length === 5 ? '5-decision' : '3-cartas';
+
+      try {
+        const missingApiKey = nuevoConfig.motor === 'byok' && !nuevoConfig.apiKey.trim();
+        if (nuevoConfig.motor === 'local' || missingApiKey) {
+          if (missingApiKey) {
+            setFallbackNotice(
+              'No se introdujo API Key: lectura generada con el Motor Local Gratuito.',
+            );
+          }
+          const md = generateLocalReading(pregunta, nuevoConfig.enfoque, cartas);
+          const res = buildLecturaObject(cartas, md, 'local', {
+            enfoque: nuevoConfig.enfoque,
+            tipoTirada: tipoActual,
+          });
+          setLecturaActual(res);
+          setIsSaved(false);
+          return;
+        }
+
+        const prompt = buildMasterPrompt(pregunta, nuevoConfig.enfoque, cartas);
+        const adapter = getLLMAdapter(nuevoConfig.proveedor);
+        const md = await adapter.generate(prompt, nuevoConfig.apiKey, nuevoConfig.modelo);
+        const res = buildLecturaObject(cartas, md, nuevoConfig.proveedor, {
+          enfoque: nuevoConfig.enfoque,
+          tipoTirada: tipoActual,
+        });
+        setLecturaActual(res);
+        setIsSaved(false);
+      } catch (err) {
+        const msg =
+          err instanceof LLMError
+            ? err.message
+            : 'Error inesperado al conectar con el proveedor de IA.';
+        setApiError(msg);
+      } finally {
+        setIsReinterpreting(false);
+      }
+    },
+    [buildLecturaObject, cartas, isReinterpreting, pregunta],
+  );
+
   const handleBarajar = () => {
     setValidationMsg(null);
     setApiError(null);
+    setFallbackNotice(null);
     setLecturaActual(null);
     setIsSaved(false);
 
@@ -191,6 +255,7 @@ export function App(): React.ReactElement {
     setCartas([]);
     setLecturaActual(null);
     setApiError(null);
+    setFallbackNotice(null);
     setValidationMsg(null);
     setIsSaved(false);
     setFase('idle');
@@ -217,6 +282,7 @@ export function App(): React.ReactElement {
     setCartas(reconstructed);
     setLecturaActual(entry);
     setApiError(null);
+    setFallbackNotice(null);
     setIsSaved(true);
     setFase('resultado');
   };
@@ -259,8 +325,16 @@ export function App(): React.ReactElement {
           <ReadingResult
             lectura={lecturaActual}
             cartas={cartas}
+            config={config}
+            isReinterpreting={isReinterpreting}
             apiError={apiError}
+            fallbackNotice={fallbackNotice}
             isSaved={isSaved}
+            onReinterpretar={handleReinterpretar}
+            onRetryByok={() => {
+              void handleReinterpretar(config);
+            }}
+            onOpenGuide={() => setIsGuideOpen(true)}
             onSaveToJournal={handleSaveToJournal}
             onExportPdf={printReadingPdf}
             onDownloadMarkdown={() => {

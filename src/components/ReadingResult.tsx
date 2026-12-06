@@ -1,13 +1,49 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import type { CartaExtraida, LecturaResultado } from '../types/oracle';
+import { getDefaultModelForProvider, LLM_MODELS_BY_PROVIDER } from '../services/llm/modelsCatalog';
+import { loadApiKey } from '../services/storageService';
+import type {
+  CartaExtraida,
+  ConfiguracionOraculo,
+  EnfoqueOraculo,
+  LecturaResultado,
+  MotorLectura,
+  ProveedorLLM,
+} from '../types/oracle';
 import { TarotCardSvg } from './TarotCardSvg';
+
+const PROVIDER_META: Record<
+  ProveedorLLM,
+  { optionLabel: string; keyLabel: string; placeholder: string }
+> = {
+  gemini: { optionLabel: 'Google Gemini (Gratis)', keyLabel: 'GEMINI', placeholder: 'AIza...' },
+  openai: { optionLabel: 'OpenAI (gpt-4o-mini)', keyLabel: 'OPENAI', placeholder: 'sk-...' },
+  groq: { optionLabel: 'Groq (Llama 3.3 70B)', keyLabel: 'GROQ', placeholder: 'gsk_...' },
+  anthropic: { optionLabel: 'Anthropic (Claude 3.5)', keyLabel: 'ANTHROPIC', placeholder: 'sk-ant-...' },
+  deepseek: { optionLabel: 'DeepSeek (deepseek-chat)', keyLabel: 'DEEPSEEK', placeholder: 'sk-...' },
+  mistral: { optionLabel: 'Mistral (mistral-small)', keyLabel: 'MISTRAL', placeholder: 'Clave API de Mistral...' },
+};
+
+const PROVIDER_LIST: ProveedorLLM[] = [
+  'gemini',
+  'openai',
+  'groq',
+  'anthropic',
+  'deepseek',
+  'mistral',
+];
 
 interface ReadingResultProps {
   lectura: LecturaResultado | null;
   cartas: CartaExtraida[];
+  config: ConfiguracionOraculo;
+  isReinterpreting: boolean;
   apiError: string | null;
+  fallbackNotice: string | null;
   isSaved: boolean;
+  onReinterpretar: (nuevoConfig: ConfiguracionOraculo) => void | Promise<void>;
+  onRetryByok: () => void;
+  onOpenGuide: () => void;
   onSaveToJournal: () => void;
   onExportPdf: () => void;
   onDownloadMarkdown: () => void;
@@ -71,15 +107,38 @@ function parseHeroVerdict(markdown: string): ParsedVerdict | null {
 export const ReadingResult: React.FC<ReadingResultProps> = ({
   lectura,
   cartas,
+  config,
+  isReinterpreting,
   apiError,
+  fallbackNotice,
   isSaved,
+  onReinterpretar,
+  onRetryByok,
+  onOpenGuide,
   onSaveToJournal,
   onExportPdf,
   onDownloadMarkdown,
   onNewReading,
   onFallbackLocal,
 }) => {
+  const [isBarOpen, setIsBarOpen] = useState(false);
+  const [showKey, setShowKey] = useState(false);
+  const [draftConfig, setDraftConfig] = useState<ConfiguracionOraculo>(config);
+
+  useEffect(() => {
+    setDraftConfig(config);
+  }, [config]);
+
   if (!lectura && !apiError) return null;
+
+  const handleDraftProviderChange = (nextProvider: ProveedorLLM) => {
+    setDraftConfig((prev) => ({
+      ...prev,
+      proveedor: nextProvider,
+      modelo: getDefaultModelForProvider(nextProvider),
+      apiKey: loadApiKey(nextProvider),
+    }));
+  };
 
   const hero = lectura ? parseHeroVerdict(lectura.markdown) : null;
 
@@ -117,7 +176,17 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
         </div>
       )}
 
-      {/* Error BYOK + Fallback automático al Motor Local */}
+      {/* Aviso informativo transparente cuando BYOK cae a Motor Local por falta de API Key */}
+      {fallbackNotice && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-500/35 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-200/95 sm:text-sm"
+        >
+          ℹ️ {fallbackNotice}
+        </div>
+      )}
+
+      {/* Error BYOK + Reintentar o Fallback al Motor Local */}
       {apiError && (
         <div
           role="alert"
@@ -128,8 +197,17 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
           <div className="mt-4 flex flex-wrap gap-2.5">
             <button
               type="button"
+              disabled={isReinterpreting}
+              onClick={onRetryByok}
+              className="rounded-xl border border-gold/50 bg-obsidian px-4 py-2 text-xs font-semibold text-gold-bright transition hover:bg-gold/10 disabled:opacity-50 sm:text-sm"
+            >
+              {isReinterpreting ? 'Reintentando...' : '🔄 Reintentar con IA'}
+            </button>
+            <button
+              type="button"
+              disabled={isReinterpreting}
               onClick={onFallbackLocal}
-              className="rounded-xl bg-gold px-4 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-bright sm:text-sm"
+              className="rounded-xl bg-gold px-4 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-bright disabled:opacity-50 sm:text-sm"
             >
               ⚡ Generar ahora con Motor Local Gratuito
             </button>
@@ -237,18 +315,232 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
         </div>
       )}
 
+      {/* 2.5 BARRA COMPACTA: OTRA PERSPECTIVA SOBRE ESTAS CARTAS */}
+      {cartas.length > 0 && (
+        <div className="rounded-2xl border border-obsidianBorder bg-obsidianLight/90 shadow-md">
+          <button
+            type="button"
+            onClick={() => setIsBarOpen((prev) => !prev)}
+            aria-expanded={isBarOpen}
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-obsidian/40 sm:px-5"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-medium text-gold-bright sm:text-sm">
+                🔄 Consultar estas mismas cartas con otro enfoque o tarotista IA
+              </span>
+              {isReinterpreting && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 font-mono text-[10px] text-gold-bright">
+                  <span className="h-2.5 w-2.5 animate-spin rounded-full border border-gold border-t-transparent" />
+                  Reinterpretando...
+                </span>
+              )}
+            </div>
+            <span className="font-mono text-xs text-muted">{isBarOpen ? '▴' : '▾'}</span>
+          </button>
+
+          {isBarOpen && (
+            <div className="space-y-3.5 border-t border-obsidianBorder px-4 py-4 sm:px-5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {/* Enfoque compacto */}
+                <div>
+                  <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-gold">
+                    Enfoque
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(
+                      [
+                        { id: 'mistico', label: '✨ Tradición Mística' },
+                        { id: 'junguiano', label: '🧠 Psicología Junguiana' },
+                      ] as Array<{ id: EnfoqueOraculo; label: string }>
+                    ).map((opt) => {
+                      const active = draftConfig.enfoque === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={isReinterpreting}
+                          onClick={() => setDraftConfig((prev) => ({ ...prev, enfoque: opt.id }))}
+                          className={`rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                            active
+                              ? 'border-gold bg-gold/15 text-gold-bright'
+                              : 'border-obsidianBorder bg-obsidian text-muted hover:border-gold/40 hover:text-parchment'
+                          } disabled:opacity-50`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Motor compacto */}
+                <div>
+                  <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-gold">
+                    Motor
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(
+                      [
+                        { id: 'byok', label: 'IA (BYOK)' },
+                        { id: 'local', label: 'Local Gratuito' },
+                      ] as Array<{ id: MotorLectura; label: string }>
+                    ).map((opt) => {
+                      const active = draftConfig.motor === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={isReinterpreting}
+                          onClick={() => setDraftConfig((prev) => ({ ...prev, motor: opt.id }))}
+                          className={`rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                            active
+                              ? 'border-gold bg-gold/15 text-gold-bright'
+                              : 'border-obsidianBorder bg-obsidian text-muted hover:border-gold/40 hover:text-parchment'
+                          } disabled:opacity-50`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Selectores compactos BYOK */}
+              {draftConfig.motor === 'byok' && (
+                <div className="space-y-2.5 rounded-xl border border-gold/25 bg-obsidian/70 p-3">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="reint-provider" className="mb-1 block text-[11px] text-muted">
+                        Proveedor
+                      </label>
+                      <select
+                        id="reint-provider"
+                        disabled={isReinterpreting}
+                        value={draftConfig.proveedor}
+                        onChange={(e) => handleDraftProviderChange(e.target.value as ProveedorLLM)}
+                        className="w-full rounded-lg border border-obsidianBorder bg-obsidianLight px-2.5 py-1.5 text-xs text-parchment focus:border-gold focus:outline-none disabled:opacity-50"
+                      >
+                        {PROVIDER_LIST.map((p) => (
+                          <option key={p} value={p}>
+                            {PROVIDER_META[p].optionLabel}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="reint-model" className="mb-1 block text-[11px] text-muted">
+                        Modelo
+                      </label>
+                      <select
+                        id="reint-model"
+                        disabled={isReinterpreting}
+                        value={
+                          draftConfig.modelo || getDefaultModelForProvider(draftConfig.proveedor)
+                        }
+                        onChange={(e) =>
+                          setDraftConfig((prev) => ({ ...prev, modelo: e.target.value }))
+                        }
+                        className="w-full rounded-lg border border-obsidianBorder bg-obsidianLight px-2.5 py-1.5 text-xs text-parchment focus:border-gold focus:outline-none disabled:opacity-50"
+                      >
+                        {LLM_MODELS_BY_PROVIDER[draftConfig.proveedor].map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <label htmlFor="reint-apikey" className="text-[11px] text-muted">
+                        API Key ({PROVIDER_META[draftConfig.proveedor].keyLabel})
+                      </label>
+                      <button
+                        type="button"
+                        onClick={onOpenGuide}
+                        className="text-[11px] text-gold underline hover:text-gold-bright"
+                      >
+                        ¿Cómo conseguir clave gratis?
+                      </button>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <input
+                        id="reint-apikey"
+                        type={showKey ? 'text' : 'password'}
+                        disabled={isReinterpreting}
+                        value={draftConfig.apiKey}
+                        onChange={(e) =>
+                          setDraftConfig((prev) => ({ ...prev, apiKey: e.target.value }))
+                        }
+                        placeholder={PROVIDER_META[draftConfig.proveedor].placeholder}
+                        autoComplete="off"
+                        spellCheck={false}
+                        className="w-full rounded-lg border border-obsidianBorder bg-obsidianLight px-2.5 py-1.5 font-mono text-xs text-parchment placeholder:text-muted/50 focus:border-gold focus:outline-none disabled:opacity-50"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowKey((prev) => !prev)}
+                        className="rounded-lg border border-obsidianBorder bg-obsidianLight px-2.5 py-1.5 text-[11px] text-muted hover:border-gold hover:text-parchment"
+                      >
+                        {showKey ? 'Ocultar' : 'Ver'}
+                      </button>
+                    </div>
+                    {!draftConfig.apiKey.trim() && (
+                      <p className="mt-1 text-[11px] text-muted">
+                        Sin API Key se usará automáticamente el Motor Local Gratuito.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end">
+                <button
+                  type="button"
+                  disabled={isReinterpreting}
+                  onClick={() => {
+                    void onReinterpretar(draftConfig);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                >
+                  {isReinterpreting ? (
+                    <>
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-obsidian border-t-transparent" />
+                      Reinterpretando...
+                    </>
+                  ) : (
+                    'Reinterpretar tirada'
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 3. LECTURA LITERARIA + BOTONES DE ACCIÓN */}
       {lectura && (
         <article className="rounded-2xl border border-gold/40 bg-obsidianLight p-5 shadow-xl sm:p-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-obsidianBorder pb-3 text-xs text-muted">
-            <span>
-              Motor:{' '}
-              <strong className="font-mono text-gold">
-                {lectura.motorUsado === 'local'
-                  ? 'Motor Local Gratuito (Offline)'
-                  : `BYOK · ${lectura.motorUsado.toUpperCase()}`}
-              </strong>
-            </span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                Motor:{' '}
+                <strong className="font-mono text-gold">
+                  {lectura.motorUsado === 'local'
+                    ? 'Motor Local Gratuito (Offline)'
+                    : `BYOK · ${lectura.motorUsado.toUpperCase()}`}
+                </strong>
+              </span>
+              <span>
+                Enfoque:{' '}
+                <strong className="text-parchment/90">
+                  {lectura.enfoque === 'junguiano' ? 'Psicología Junguiana' : 'Tradición Mística'}
+                </strong>
+              </span>
+            </div>
             <span>
               {new Date(lectura.fechaIso).toLocaleString('es-ES', {
                 dateStyle: 'medium',
