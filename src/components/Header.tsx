@@ -2,15 +2,13 @@ import React from 'react';
 
 interface HeaderProps {
   journalCount: number;
-  showNewReading?: boolean;
-  onNewReading?: () => void;
+  onNewReading: () => void;
   onOpenJournal: () => void;
   onOpenOracleGuide: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   journalCount,
-  showNewReading = false,
   onNewReading,
   onOpenJournal,
   onOpenOracleGuide,
@@ -29,16 +27,14 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {showNewReading && onNewReading && (
-              <button
-                type="button"
-                onClick={onNewReading}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/15 px-3 py-2 text-xs font-semibold text-gold-bright transition hover:border-gold hover:bg-gold/25 sm:text-sm"
-              >
-                <span aria-hidden="true">🔄</span>
-                <span>Nueva Consulta</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onNewReading}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/15 px-3 py-2 text-xs font-semibold text-gold-bright transition hover:border-gold hover:bg-gold/25 sm:text-sm"
+            >
+              <span aria-hidden="true">🔄</span>
+              <span>Nueva Consulta</span>
+            </button>
 
             <button
               type="button"
