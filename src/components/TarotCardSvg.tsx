@@ -273,7 +273,7 @@ export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
   }
 
   return (
-    <div className="animate-card-reveal flex w-full max-w-[210px] flex-col items-center rounded-xl border border-gold/60 bg-obsidianLight p-3 text-center shadow-xl">
+    <div className="animate-card-reveal flex w-full max-w-[210px] flex-col items-center rounded-xl border border-gold/60 bg-obsidianLight p-3 text-center shadow-[0_0_24px_rgba(212,175,55,0.16)]">
       <div className="mb-1.5 flex w-full items-center justify-between gap-1 text-[10px] font-mono uppercase tracking-wider">
         <span className="truncate text-muted">{posicion}</span>
         <span
@@ -293,7 +293,7 @@ export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
             src={imgSrc}
             alt={`${nombre} — ${arquetipo}`}
             onError={() => setImgError(true)}
-            className={`h-full w-full rounded-md object-cover transition-transform duration-200 ${
+            className={`h-full w-full rounded-md object-cover brightness-125 contrast-105 saturate-110 transition-transform duration-200 ${
               invertida ? 'rotate-180' : ''
             }`}
           />
