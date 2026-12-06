@@ -23,6 +23,11 @@ export function buildMasterPrompt(
     })
     .join('\n');
 
+  const notaDecision =
+    cartas.length === 5
+      ? '\nNota sobre esta tirada (La Decisión · 5 cartas): Contrasta explícitamente el Camino A (Desarrollo y Desenlace) frente al Camino B (Desarrollo y Desenlace) partiendo de la Situación Actual, dejando clara la inclinación del veredicto.'
+      : '';
+
   return `Actúa como un escritor brillante y un analista implacable: evita cualquier cliché de horóscopo barato o frase tibia ("las energías vibran...", "el universo conspira..."). Abre el Veredicto mojándote sin rodeos ('SÍ:', 'NO:' o 'SÍ, CON UNA CONDICIÓN:') en máximo 15 palabras. Después, desarrolla la lectura en prosa envolvente, lúcida y con ritmo literario (3 bloques ricos que dé gusto leer en voz alta), aterrizando los símbolos sobre la pregunta exacta del usuario y cerrando con una pregunta afilada para abrir debate entre quienes estén leyendo la tirada.
 
 Debes adoptar estrictamente el enfoque solicitado por el usuario:
@@ -32,7 +37,7 @@ Debes adoptar estrictamente el enfoque solicitado por el usuario:
 Pregunta del usuario: "${pregunta.trim()}"
 Enfoque solicitado: ${enfoqueTexto}
 Cartas extraídas:
-${cartasBloque}
+${cartasBloque}${notaDecision}
 
 Estructura tu respuesta exactamente con estos títulos en Markdown:
 

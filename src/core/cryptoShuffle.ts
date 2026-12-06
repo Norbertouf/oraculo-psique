@@ -35,8 +35,16 @@ const POSICIONES_TRES: readonly PosicionTirada[] = [
   'Desenlace Potencial',
 ];
 
+const POSICIONES_CINCO_DECISION: readonly PosicionTirada[] = [
+  'Situación Actual',
+  'Camino A · Desarrollo',
+  'Camino A · Desenlace',
+  'Camino B · Desarrollo',
+  'Camino B · Desenlace',
+];
+
 /**
- * Extrae 1 o 3 arcanos sin repetición usando barajado criptográfico.
+ * Extrae 1, 3 o 5 arcanos sin repetición usando barajado criptográfico.
  * Cuando permitirInvertidas es true, cada carta tiene un 25% de probabilidad de salir invertida.
  */
 export function drawArcanos(
@@ -44,7 +52,7 @@ export function drawArcanos(
   tipoTirada: TipoTirada,
   permitirInvertidas: boolean,
 ): CartaExtraida[] {
-  const count = tipoTirada === '1-carta' ? 1 : 3;
+  const count = tipoTirada === '1-carta' ? 1 : tipoTirada === '5-decision' ? 5 : 3;
   if (mazo.length < count) {
     throw new RangeError('El mazo no contiene suficientes cartas para la tirada.');
   }
@@ -56,7 +64,12 @@ export function drawArcanos(
     const idx = secureRandomInt(disponibles.length);
     const [elegido] = disponibles.splice(idx, 1);
     const invertida = permitirInvertidas ? secureRandomInt(100) < 25 : false;
-    const posicion: PosicionTirada = count === 1 ? 'Eje Central' : POSICIONES_TRES[i];
+    const posicion: PosicionTirada =
+      tipoTirada === '1-carta'
+        ? 'Eje Central'
+        : tipoTirada === '5-decision'
+          ? POSICIONES_CINCO_DECISION[i]
+          : POSICIONES_TRES[i];
 
     resultado.push({
       arcano: elegido,

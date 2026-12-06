@@ -76,15 +76,15 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Selector de Motor */}
-        <div>
+        <div className="sm:col-span-2">
           <label className="mb-1.5 block text-xs font-mono uppercase tracking-wider text-gold">
             Motor de Lectura
           </label>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
-                { id: 'local', label: 'Local Gratuito', sub: 'Offline · 0 €' },
                 { id: 'byok', label: 'IA (BYOK)', sub: 'Tu propia clave' },
+                { id: 'local', label: 'Local Gratuito', sub: 'Offline · 0 €' },
               ] as Array<{ id: MotorLectura; label: string; sub: string }>
             ).map((opt) => {
               const active = config.motor === opt.id;
@@ -109,15 +109,16 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
         </div>
 
         {/* Selector de Tirada */}
-        <div>
+        <div className="sm:col-span-2">
           <label className="mb-1.5 block text-xs font-mono uppercase tracking-wider text-gold">
             Disposición de la Tirada
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {(
               [
                 { id: '1-carta', label: 'Espejo Directo', sub: '1 Carta · Eje Central' },
                 { id: '3-cartas', label: 'Evolución Cruda', sub: '3 Cartas · Proceso' },
+                { id: '5-decision', label: 'La Decisión', sub: '5 Cartas · Dos Caminos' },
               ] as Array<{ id: TipoTirada; label: string; sub: string }>
             ).map((opt) => {
               const active = config.tipoTirada === opt.id;
@@ -150,14 +151,14 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             {(
               [
                 {
-                  id: 'junguiano',
-                  label: '🧠 Psicología Junguiana',
-                  desc: 'Espejo interno, análisis directo de bloqueos, sin complacencia.',
-                },
-                {
                   id: 'mistico',
                   label: '✨ Tradición Mística',
                   desc: 'Lectura simbólica clásica, tendencias y augurio tradicional.',
+                },
+                {
+                  id: 'junguiano',
+                  label: '🧠 Psicología Junguiana',
+                  desc: 'Espejo interno, análisis directo de bloqueos, sin complacencia.',
                 },
               ] as Array<{ id: EnfoqueOraculo; label: string; desc: string }>
             ).map((opt) => {

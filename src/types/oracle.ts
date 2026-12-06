@@ -1,6 +1,6 @@
 export type EnfoqueOraculo = 'junguiano' | 'mistico';
 
-export type TipoTirada = '1-carta' | '3-cartas';
+export type TipoTirada = '1-carta' | '3-cartas' | '5-decision';
 
 export type MotorLectura = 'local' | 'byok';
 
@@ -10,7 +10,12 @@ export type PosicionTirada =
   | 'Eje Central'
   | 'Origen / Bloqueo'
   | 'Realidad Presente'
-  | 'Desenlace Potencial';
+  | 'Desenlace Potencial'
+  | 'Situación Actual'
+  | 'Camino A · Desarrollo'
+  | 'Camino A · Desenlace'
+  | 'Camino B · Desarrollo'
+  | 'Camino B · Desenlace';
 
 export interface OrientacionContenido {
   veredictoBase: string;

@@ -72,6 +72,51 @@ export function generateLocalReading(
     ].join('\n');
   }
 
+  if (cartas.length === 5) {
+    // Tirada de 5 cartas (La Decisión): Situación Actual + Camino A (Desarrollo/Desenlace) + Camino B (Desarrollo/Desenlace)
+    const [c1, c2, c3, c4, c5] = cartas;
+    const k1 = getContenido(c1, enfoque);
+    const k2 = getContenido(c2, enfoque);
+    const k3 = getContenido(c3, enfoque);
+    const k4 = getContenido(c4, enfoque);
+    const k5 = getContenido(c5, enfoque);
+
+    const veredictoBase =
+      c3.invertida && !c5.invertida
+        ? k5.veredictoBase
+        : !c3.invertida && c5.invertida
+          ? k3.veredictoBase
+          : k1.veredictoBase;
+    const veredicto = enforceMaxWords(veredictoBase, 15);
+
+    const escena = esJunguiano
+      ? `Ante tu encrucijada (*"${preguntaLimpia}"*), la **Situación Actual** queda retratada por ${formatEtiquetaCarta(c1)}: ${k1.presente} Si tomas el **Camino A**, el recorrido lo marca ${formatEtiquetaCarta(c2)} (${k2.ejeCentral}) y desemboca en ${formatEtiquetaCarta(c3)}: ${k3.desenlace}`
+      : `Frente a tu decisión (*"${preguntaLimpia}"*), la **Situación Actual** se abre bajo ${formatEtiquetaCarta(c1)}: ${k1.presente} El **Camino A** se despliega a través de ${formatEtiquetaCarta(c2)} (${k2.ejeCentral}) y culmina en ${formatEtiquetaCarta(c3)}: ${k3.desenlace}`;
+
+    const giro = esJunguiano
+      ? `El contraste decisivo surge al mirar el **Camino B**, donde el desarrollo recae en ${formatEtiquetaCarta(c4)} (${k4.ejeCentral}) y su desenlace apunta hacia ${formatEtiquetaCarta(c5)}: ${k5.desenlace} La tensión entre ${c3.arcano.nombre} y ${c5.arcano.nombre} deja al descubierto qué estás intentando proteger y qué precio te niegas a pagar.`
+      : `La otra cara del tablero aparece en el **Camino B**: avanza guiado por ${formatEtiquetaCarta(c4)} (${k4.ejeCentral}) y cierra su ciclo con ${formatEtiquetaCarta(c5)}: ${k5.desenlace} Al comparar el destino de ${c3.arcano.nombre} frente al de ${c5.arcano.nombre}, el augurio revela cuál de las dos rutas tiene viento a favor y cuál exige un peaje oculto.`;
+
+    const preguntaDebate = k1.preguntaMesa || k3.preguntaMesa || k5.preguntaMesa;
+    const cierre = `${k3.consejo} ${k5.consejo}\n\n**Para comentar en la mesa:** ${preguntaDebate}`;
+
+    return [
+      '### 🧭 Veredicto e Inclinación del Oráculo',
+      `> ${veredicto}`,
+      '',
+      '---',
+      '',
+      '### 🎬 La Escena',
+      escena,
+      '',
+      '### 🪞 La Verdad Incómoda / El Giro',
+      giro,
+      '',
+      '### 🔥 El Cierre y Pregunta para la Mesa',
+      cierre,
+    ].join('\n');
+  }
+
   // Tirada de 3 cartas: Posición 1 (Origen / Bloqueo), Posición 2 (Realidad Presente), Posición 3 (Desenlace Potencial)
   const [c1, c2, c3] = cartas;
   const k1 = getContenido(c1, enfoque);

@@ -13,7 +13,11 @@ Aplicación web estática (*Single Page Application*), móvil-first y **100 % pr
 - **100 % Offline y Privado (0 €):** Motor heurístico local con los **22 Arcanos Mayores** (`0` al `21`) redactados en prosa literaria con enfoque dual:
   - 🧠 **Psicología Junguiana:** Espejo interno, análisis directo de bloqueos subconscientes y cero complacencia.
   - ✨ **Tradición Mística:** Lectura simbólica clásica, tendencias y augurio tradicional.
-- **Jerarquía Protagonista + Debate en Grupo:** Veredicto tajante arriba del todo (`SÍ · CAMINO ABIERTO`, `NO · FRENO ACTIVO` o `SÍ, CON ESTA CONDICIÓN` en ≤ 15 palabras), seguido de cartas vectoriales SVG interactivas, relato en 3 bloques (*La Escena*, *La Verdad Incómoda / El Giro*, *El Cierre*) y una pregunta provocadora final para comentar en la mesa.
+- **Tres Disposiciones de Tirada:**
+  - **Espejo Directo (1 Carta):** Eje Central para una respuesta inmediata.
+  - **Evolución Cruda (3 Cartas):** Origen / Bloqueo → Realidad Presente → Desenlace Potencial.
+  - **La Decisión (5 Cartas · Dos Caminos):** Situación Actual arriba y dos ramas paralelas (**Camino A** y **Camino B**, cada una con Desarrollo y Desenlace) para contrastar dos opciones.
+- **Jerarquía Protagonista + Debate en Grupo:** Veredicto tajante arriba del todo (`SÍ · CAMINO ABIERTO`, `NO · FRENO ACTIVO` o `SÍ, CON ESTA CONDICIÓN` en ≤ 15 palabras), seguido de las 22 cartas ilustradas en WebP optimizado (con respaldo SVG), relato en 3 bloques (*La Escena*, *La Verdad Incómoda / El Giro*, *El Cierre*) y una pregunta provocadora final para comentar en la mesa.
 - **Barajado Criptográfico Real:** Basado en `crypto.getRandomValues` con *rejection sampling* (sin sesgo de módulo) y 25 % de probabilidad de cartas invertidas cuando está habilitado.
 - **Modo IA Opcional (BYOK) con 6 Proveedores y Selector de Modelos:** Adaptadores directos desde navegador (`fetch`) con claves guardadas solo en `sessionStorage` por defecto, *fallback* automático al motor local ante cualquier fallo y selector de modelo que preselecciona siempre la opción más económica por defecto:
   - **Google Gemini:** `gemini-3.5-flash-lite` *(Gratis / Más barato)* · `gemini-3.5-flash`

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import arcanosData from '../../data/arcanos.json';
 import type { Arcano, CartaExtraida, EnfoqueOraculo } from '../../types/oracle';
 import { enforceMaxWords, generateLocalReading } from '../localEngine';
+import { buildMasterPrompt } from '../promptBuilder';
 
 const ARCANOS = arcanosData as Arcano[];
 
@@ -79,6 +80,37 @@ describe('localEngine y arcanos.json (Motor Offline Literario)', () => {
       expect(v3).toMatch(VERDICT_PREFIX_REGEX);
       expect(countWords(v3)).toBeGreaterThan(0);
       expect(countWords(v3)).toBeLessThanOrEqual(15);
+
+      const cincoCartas: CartaExtraida[] = [
+        { arcano: ARCANOS[1], invertida: false, posicion: 'Situación Actual', revelada: true },
+        { arcano: ARCANOS[6], invertida: false, posicion: 'Camino A · Desarrollo', revelada: true },
+        { arcano: ARCANOS[19], invertida: false, posicion: 'Camino A · Desenlace', revelada: true },
+        { arcano: ARCANOS[15], invertida: true, posicion: 'Camino B · Desarrollo', revelada: true },
+        { arcano: ARCANOS[16], invertida: true, posicion: 'Camino B · Desenlace', revelada: true },
+      ];
+      const pregunta5 = '¿Acepto el nuevo puesto o emprendo por mi cuenta?';
+      const md5 = generateLocalReading(pregunta5, enfoque, cincoCartas);
+      expect(md5).toContain('### 🧭 Veredicto e Inclinación del Oráculo');
+      expect(md5).toContain('### 🎬 La Escena');
+      expect(md5).toContain('### 🪞 La Verdad Incómoda / El Giro');
+      expect(md5).toContain('### 🔥 El Cierre y Pregunta para la Mesa');
+      expect(md5).toContain('Situación Actual');
+      expect(md5).toContain('Camino A');
+      expect(md5).toContain('Camino B');
+      expect(md5).toContain('**Para comentar en la mesa:**');
+      expect(md5).toContain(pregunta5);
+
+      const v5 = extractVerdict(md5);
+      expect(v5).toMatch(VERDICT_PREFIX_REGEX);
+      expect(countWords(v5)).toBeGreaterThan(0);
+      expect(countWords(v5)).toBeLessThanOrEqual(15);
+
+      const prompt5 = buildMasterPrompt(pregunta5, enfoque, cincoCartas);
+      expect(prompt5).toContain('[Situación Actual]');
+      expect(prompt5).toContain('[Camino A · Desarrollo]');
+      expect(prompt5).toContain('[Camino A · Desenlace]');
+      expect(prompt5).toContain('[Camino B · Desarrollo]');
+      expect(prompt5).toContain('[Camino B · Desenlace]');
     }
   });
 });

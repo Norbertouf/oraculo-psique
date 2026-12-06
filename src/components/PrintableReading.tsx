@@ -18,6 +18,13 @@ export const PrintableReading: React.FC<PrintableReadingProps> = ({ lectura }) =
     timeStyle: 'short',
   });
 
+  const tiradaLabel =
+    lectura.tipoTirada === '1-carta'
+      ? 'Espejo Directo (1 carta)'
+      : lectura.tipoTirada === '5-decision'
+        ? 'La Decisión (5 cartas)'
+        : 'Evolución Cruda (3 cartas)';
+
   return (
     <div className="hidden print-only text-black">
       <header className="border-b-2 border-neutral-800 pb-3">
@@ -30,6 +37,9 @@ export const PrintableReading: React.FC<PrintableReadingProps> = ({ lectura }) =
       <section className="mt-4 space-y-1 text-sm">
         <p>
           <strong>Fecha:</strong> {fecha}
+        </p>
+        <p>
+          <strong>Tirada:</strong> {tiradaLabel}
         </p>
         <p>
           <strong>Enfoque:</strong>{' '}

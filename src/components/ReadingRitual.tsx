@@ -126,26 +126,97 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
             )}
           </div>
 
-          <div
-            className={`grid place-items-center gap-4 ${
-              cartas.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'
-            }`}
-          >
-            {cartas.map((carta, idx) => (
-              <TarotCardSvg
-                key={`${carta.arcano.id}-${idx}`}
-                arcanoId={carta.arcano.id}
-                simbolo={carta.arcano.simboloSvg}
-                numeroRomano={carta.arcano.numeroRomano}
-                nombre={carta.arcano.nombre}
-                arquetipo={carta.arcano.arquetipo}
-                invertida={carta.invertida}
-                revelada={carta.revelada}
-                posicion={carta.posicion}
-                onClick={() => onRevelarCarta(idx)}
-              />
-            ))}
-          </div>
+          {cartas.length === 5 ? (
+            <div className="space-y-6">
+              <div className="flex justify-center">
+                <TarotCardSvg
+                  key={`${cartas[0].arcano.id}-0`}
+                  arcanoId={cartas[0].arcano.id}
+                  simbolo={cartas[0].arcano.simboloSvg}
+                  numeroRomano={cartas[0].arcano.numeroRomano}
+                  nombre={cartas[0].arcano.nombre}
+                  arquetipo={cartas[0].arcano.arquetipo}
+                  invertida={cartas[0].invertida}
+                  revelada={cartas[0].revelada}
+                  posicion={cartas[0].posicion}
+                  onClick={() => onRevelarCarta(0)}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="rounded-xl border border-gold/25 bg-obsidian/50 p-3.5">
+                  <p className="mb-3 text-center font-mono text-xs uppercase tracking-wider text-gold">
+                    Camino A
+                  </p>
+                  <div className="grid grid-cols-1 place-items-center gap-4 sm:grid-cols-2">
+                    {[1, 2].map((idx) => {
+                      const carta = cartas[idx];
+                      return (
+                        <TarotCardSvg
+                          key={`${carta.arcano.id}-${idx}`}
+                          arcanoId={carta.arcano.id}
+                          simbolo={carta.arcano.simboloSvg}
+                          numeroRomano={carta.arcano.numeroRomano}
+                          nombre={carta.arcano.nombre}
+                          arquetipo={carta.arcano.arquetipo}
+                          invertida={carta.invertida}
+                          revelada={carta.revelada}
+                          posicion={carta.posicion}
+                          onClick={() => onRevelarCarta(idx)}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-gold/25 bg-obsidian/50 p-3.5">
+                  <p className="mb-3 text-center font-mono text-xs uppercase tracking-wider text-gold">
+                    Camino B
+                  </p>
+                  <div className="grid grid-cols-1 place-items-center gap-4 sm:grid-cols-2">
+                    {[3, 4].map((idx) => {
+                      const carta = cartas[idx];
+                      return (
+                        <TarotCardSvg
+                          key={`${carta.arcano.id}-${idx}`}
+                          arcanoId={carta.arcano.id}
+                          simbolo={carta.arcano.simboloSvg}
+                          numeroRomano={carta.arcano.numeroRomano}
+                          nombre={carta.arcano.nombre}
+                          arquetipo={carta.arcano.arquetipo}
+                          invertida={carta.invertida}
+                          revelada={carta.revelada}
+                          posicion={carta.posicion}
+                          onClick={() => onRevelarCarta(idx)}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div
+              className={`grid place-items-center gap-4 ${
+                cartas.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'
+              }`}
+            >
+              {cartas.map((carta, idx) => (
+                <TarotCardSvg
+                  key={`${carta.arcano.id}-${idx}`}
+                  arcanoId={carta.arcano.id}
+                  simbolo={carta.arcano.simboloSvg}
+                  numeroRomano={carta.arcano.numeroRomano}
+                  nombre={carta.arcano.nombre}
+                  arquetipo={carta.arcano.arquetipo}
+                  invertida={carta.invertida}
+                  revelada={carta.revelada}
+                  posicion={carta.posicion}
+                  onClick={() => onRevelarCarta(idx)}
+                />
+              ))}
+            </div>
+          )}
 
           {fase === 'generando' && (
             <div className="mt-6 flex items-center justify-center gap-3 text-sm text-gold-bright">

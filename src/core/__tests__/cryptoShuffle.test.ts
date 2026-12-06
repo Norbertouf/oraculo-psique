@@ -18,6 +18,23 @@ describe('cryptoShuffle (Barajado Criptográfico Real)', () => {
     }
   });
 
+  it('nunca repite cartas en la tirada 5-decision y asigna las 5 posiciones exactas', () => {
+    for (let i = 0; i < 500; i++) {
+      const tirada = drawArcanos(ARCANOS, '5-decision', false);
+      expect(tirada).toHaveLength(5);
+      const ids = new Set(tirada.map((c) => c.arcano.id));
+      expect(ids.size).toBe(5);
+      expect(tirada.map((c) => c.posicion)).toEqual([
+        'Situación Actual',
+        'Camino A · Desarrollo',
+        'Camino A · Desenlace',
+        'Camino B · Desarrollo',
+        'Camino B · Desenlace',
+      ]);
+      expect(tirada.every((c) => c.invertida === false)).toBe(true);
+    }
+  });
+
   it('mantiene distribución uniforme sin sesgo de módulo en secureRandomInt', () => {
     const buckets = 22;
     const samples = 11000;

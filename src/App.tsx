@@ -46,10 +46,10 @@ function createReadingId(): string {
 
 export function App(): React.ReactElement {
   const [config, setConfig] = useState<ConfiguracionOraculo>(() => ({
-    motor: 'local',
-    enfoque: 'junguiano',
-    tipoTirada: '3-cartas',
-    permitirInvertidas: true,
+    motor: 'byok',
+    enfoque: 'mistico',
+    tipoTirada: '1-carta',
+    permitirInvertidas: false,
     proveedor: 'gemini',
     modelo: getDefaultModelForProvider('gemini'),
     apiKey: loadApiKey('gemini'),
@@ -114,7 +114,7 @@ export function App(): React.ReactElement {
     async (cartasList: readonly CartaExtraida[], forceLocal = false) => {
       setApiError(null);
 
-      if (forceLocal || config.motor === 'local') {
+      if (forceLocal || config.motor === 'local' || !config.apiKey.trim()) {
         const md = generateLocalReading(pregunta, config.enfoque, cartasList);
         const res = buildLecturaObject(cartasList, md, 'local');
         setLecturaActual(res);
@@ -160,13 +160,6 @@ export function App(): React.ReactElement {
 
     if (!pregunta.trim()) {
       setValidationMsg('Por favor, introduce una consulta para activar el mecanismo de sincronía.');
-      return;
-    }
-
-    if (config.motor === 'byok' && !config.apiKey.trim()) {
-      setValidationMsg(
-        'Introduce tu API Key o cambia a "Local Gratuito" para consultar sin clave.',
-      );
       return;
     }
 
