@@ -59,7 +59,10 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">
-          <span className="font-mono font-bold text-gold">🔬 Noruf_Labs</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-gold-bright">
+            <span aria-hidden="true">✦</span>
+            <span>Noruf_Labs</span>
+          </span>
           <span aria-hidden="true">|</span>
           <span>
             <strong className="text-parchment/90">Autor:</strong> Norberto Urrea Falla

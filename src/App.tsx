@@ -438,9 +438,12 @@ export function App(): React.ReactElement {
       </main>
 
       <footer className="no-print border-t border-obsidianBorder/60 py-5 text-center text-xs text-muted">
-        <p>
-          <span className="font-mono text-gold">Noruf_Labs</span> · Oráculo de la Psique v2.0 ·
-          Procesamiento local en tu navegador
+        <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span className="inline-flex items-center gap-1 rounded-full border border-gold/35 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-gold-bright">
+            <span aria-hidden="true">✦</span>
+            <span>Noruf_Labs</span>
+          </span>
+          <span>· Oráculo de la Psique v2.0 · Procesamiento local en tu navegador</span>
         </p>
       </footer>
 
