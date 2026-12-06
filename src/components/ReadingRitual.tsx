@@ -9,6 +9,7 @@ interface ReadingRitualProps {
   fase: 'idle' | 'revelando' | 'generando' | 'resultado';
   validationMsg: string | null;
   onBarajar: () => void;
+  onModifyQuestion?: () => void;
   onRevelarCarta: (index: number) => void;
   onRevelarTodas: () => void;
 }
@@ -37,6 +38,7 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
   fase,
   validationMsg,
   onBarajar,
+  onModifyQuestion,
   onRevelarCarta,
   onRevelarTodas,
 }) => {
@@ -124,15 +126,29 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
                   : 'Toca cada carta boca abajo para revelarla.'}
               </p>
             </div>
-            {!todasReveladas && (
-              <button
-                type="button"
-                onClick={onRevelarTodas}
-                className="rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-medium text-gold transition hover:bg-gold/10"
-              >
-                Revelar todas
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {fase === 'revelando' && onModifyQuestion && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onModifyQuestion();
+                    globalThis.setTimeout(() => inputRef.current?.focus(), 0);
+                  }}
+                  className="rounded-lg border border-obsidianBorder px-3 py-1.5 text-xs font-medium text-muted transition hover:border-gold/50 hover:text-parchment"
+                >
+                  ← Modificar pregunta
+                </button>
+              )}
+              {!todasReveladas && (
+                <button
+                  type="button"
+                  onClick={onRevelarTodas}
+                  className="rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-medium text-gold transition hover:bg-gold/10"
+                >
+                  Revelar todas
+                </button>
+              )}
+            </div>
           </div>
 
           {cartas.length === 5 ? (

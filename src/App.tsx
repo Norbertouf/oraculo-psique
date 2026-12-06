@@ -301,6 +301,8 @@ export function App(): React.ReactElement {
     <div className="flex min-h-screen flex-col bg-obsidian text-parchment">
       <Header
         journalCount={journal.length}
+        showNewReading={fase !== 'idle'}
+        onNewReading={handleNewReading}
         onOpenJournal={() => setIsJournalOpen(true)}
         onOpenOracleGuide={() => setIsOracleGuideOpen(true)}
       />
@@ -326,6 +328,7 @@ export function App(): React.ReactElement {
             fase={fase}
             validationMsg={validationMsg}
             onBarajar={handleBarajar}
+            onModifyQuestion={handleNewReading}
             onRevelarCarta={handleRevelarCarta}
             onRevelarTodas={handleRevelarTodas}
           />
