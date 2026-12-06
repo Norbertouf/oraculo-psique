@@ -318,6 +318,12 @@ export function App(): React.ReactElement {
   }, [cartas, ejecutarLectura, fase]);
 
   const handleNewReading = () => {
+    setConfig((prev) => ({
+      ...prev,
+      tipoTirada: '1-carta',
+      enfoque: 'mistico',
+      permitirInvertidas: false,
+    }));
     setPregunta('');
     setCartas([]);
     setLecturaActual(null);
