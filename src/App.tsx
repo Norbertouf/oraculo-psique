@@ -6,6 +6,10 @@ import { buildMasterPrompt } from './core/promptBuilder';
 import { validateQuestionForShuffle } from './core/readingValidation';
 import { getLLMAdapter } from './services/llm/llmFactory';
 import {
+  generateCourtesyReading,
+  isCourtesyAvailable,
+} from './services/llm/courtesyAdapter';
+import {
   detectProviderFromApiKey,
   getDefaultModelForProvider,
 } from './services/llm/modelsCatalog';
@@ -184,6 +188,24 @@ export function App(): React.ReactElement {
       setFallbackNotice(null);
 
       const missingApiKey = !forceLocal && config.motor === 'byok' && !config.apiKey.trim();
+      if (missingApiKey && isCourtesyAvailable()) {
+        setFase('generando');
+        try {
+          const prompt = buildMasterPrompt(pregunta, config.enfoque, cartasList);
+          const { text, remaining } = await generateCourtesyReading(prompt);
+          const res = buildLecturaObject(cartasList, text, 'courtesy');
+          setLecturaActual(res);
+          setFallbackNotice(
+            `Lectura de cortesía con IA (${remaining} de 10 restantes en este dispositivo).`,
+          );
+          setIsSaved(false);
+          setFase('resultado');
+          return;
+        } catch {
+          // Si falla la cortesía o se agota, cae sin fricción al Motor Local
+        }
+      }
+
       if (forceLocal || config.motor === 'local' || missingApiKey) {
         if (missingApiKey) {
           setFallbackNotice(
@@ -242,6 +264,25 @@ export function App(): React.ReactElement {
 
       try {
         const missingApiKey = nuevoConfig.motor === 'byok' && !nuevoConfig.apiKey.trim();
+        if (missingApiKey && isCourtesyAvailable()) {
+          try {
+            const prompt = buildMasterPrompt(pregunta, nuevoConfig.enfoque, cartas);
+            const { text, remaining } = await generateCourtesyReading(prompt);
+            const res = buildLecturaObject(cartas, text, 'courtesy', {
+              enfoque: nuevoConfig.enfoque,
+              tipoTirada: tipoActual,
+            });
+            setLecturaActual(res);
+            setFallbackNotice(
+              `Lectura de cortesía con IA (${remaining} de 10 restantes en este dispositivo).`,
+            );
+            setIsSaved(false);
+            return;
+          } catch {
+            // Caída limpia al motor local si el puente de cortesía falla
+          }
+        }
+
         if (nuevoConfig.motor === 'local' || missingApiKey) {
           if (missingApiKey) {
             setFallbackNotice(

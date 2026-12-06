@@ -26,7 +26,13 @@ export function formatReadingAsMarkdown(lectura: LecturaResultado): string {
     '',
     `- **Fecha:** ${fecha}`,
     `- **Enfoque:** ${enfoqueLabel}`,
-    `- **Motor:** ${lectura.motorUsado === 'local' ? 'Motor Local Gratuito (Offline)' : `BYOK (${lectura.motorUsado.toUpperCase()})`}`,
+    `- **Motor:** ${
+      lectura.motorUsado === 'local'
+        ? 'Motor Local Gratuito (Offline)'
+        : lectura.motorUsado === 'courtesy'
+          ? 'IA de Cortesía (Noruf_Labs)'
+          : `BYOK (${lectura.motorUsado.toUpperCase()})`
+    }`,
     `- **Consulta:** "${lectura.pregunta}"`,
     '',
     '## Arquetipos Convocados',

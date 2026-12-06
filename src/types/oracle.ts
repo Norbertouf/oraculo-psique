@@ -63,7 +63,7 @@ export interface LecturaResultado {
   pregunta: string;
   enfoque: EnfoqueOraculo;
   tipoTirada: TipoTirada;
-  motorUsado: 'local' | ProveedorLLM;
+  motorUsado: 'local' | 'courtesy' | ProveedorLLM;
   cartas: Array<{
     id: string;
     nombre: string;
