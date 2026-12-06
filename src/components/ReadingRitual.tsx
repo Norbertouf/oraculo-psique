@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import type { CartaExtraida } from '../types/oracle';
 import { TarotCardSvg } from './TarotCardSvg';
 
@@ -40,7 +40,15 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
   onRevelarCarta,
   onRevelarTodas,
 }) => {
+  const inputRef = useRef<HTMLInputElement>(null);
   const todasReveladas = cartas.length > 0 && cartas.every((c) => c.revelada);
+
+  const handleBarajarClick = () => {
+    if (!pregunta.trim()) {
+      inputRef.current?.focus();
+    }
+    onBarajar();
+  };
 
   return (
     <section aria-label="Ritual de Consulta" className="no-print space-y-5">
@@ -71,6 +79,7 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
+            ref={inputRef}
             id="pregunta-input"
             type="text"
             value={pregunta}
@@ -78,7 +87,7 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
             onChange={(e) => onPreguntaChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && fase === 'idle') {
-                onBarajar();
+                handleBarajarClick();
               }
             }}
             placeholder="Ej. ¿Qué bloqueo me impide dar el siguiente paso profesional?"
@@ -87,7 +96,7 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
           {fase === 'idle' && (
             <button
               type="button"
-              onClick={onBarajar}
+              onClick={handleBarajarClick}
               className="shrink-0 rounded-xl bg-gold px-5 py-3 text-sm font-bold text-obsidian shadow-md transition hover:bg-gold-bright active:scale-[0.98]"
             >
               🔮 Barajar y Convocar

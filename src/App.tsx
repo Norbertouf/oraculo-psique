@@ -3,6 +3,7 @@ import arcanosData from './data/arcanos.json';
 import { drawArcanos } from './core/cryptoShuffle';
 import { generateLocalReading } from './core/localEngine';
 import { buildMasterPrompt } from './core/promptBuilder';
+import { validateQuestionForShuffle } from './core/readingValidation';
 import { getLLMAdapter } from './services/llm/llmFactory';
 import { getDefaultModelForProvider } from './services/llm/modelsCatalog';
 import { LLMError } from './services/llm/types';
@@ -216,16 +217,17 @@ export function App(): React.ReactElement {
   );
 
   const handleBarajar = () => {
+    const questionError = validateQuestionForShuffle(pregunta);
+    if (questionError) {
+      setValidationMsg(questionError);
+      return;
+    }
+
     setValidationMsg(null);
     setApiError(null);
     setFallbackNotice(null);
     setLecturaActual(null);
     setIsSaved(false);
-
-    if (!pregunta.trim()) {
-      setValidationMsg('Por favor, introduce una consulta para activar el mecanismo de sincronía.');
-      return;
-    }
 
     const extraidas = drawArcanos(ARCANOS, config.tipoTirada, config.permitirInvertidas);
     setCartas(extraidas);
