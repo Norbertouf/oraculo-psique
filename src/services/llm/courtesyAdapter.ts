@@ -1,9 +1,14 @@
 const COURTESY_STORAGE_KEY = 'oraculo_psique_courtesy_remaining';
 export const COURTESY_DEFAULT_LIMIT = 10;
+export const DEFAULT_COURTESY_WORKER_URL =
+  'https://oraculo-psique-cortesia.norbertouf.workers.dev';
 
 export function getCourtesyWorkerUrl(): string {
   const url = import.meta.env.VITE_COURTESY_WORKER_URL;
-  return typeof url === 'string' ? url.trim() : '';
+  if (typeof url === 'string') {
+    return url.trim();
+  }
+  return DEFAULT_COURTESY_WORKER_URL;
 }
 
 export function getCourtesyRemaining(): number {

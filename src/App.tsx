@@ -7,6 +7,7 @@ import { validateQuestionForShuffle } from './core/readingValidation';
 import { getLLMAdapter } from './services/llm/llmFactory';
 import {
   generateCourtesyReading,
+  getCourtesyRemaining,
   isCourtesyAvailable,
 } from './services/llm/courtesyAdapter';
 import {
@@ -209,7 +210,9 @@ export function App(): React.ReactElement {
       if (forceLocal || config.motor === 'local' || missingApiKey) {
         if (missingApiKey) {
           setFallbackNotice(
-            'No se introdujo API Key: lectura generada con el Motor Local Gratuito.',
+            getCourtesyRemaining() === 0
+              ? 'Has completado tus 10 lecturas de cortesía con IA: lectura generada con el Motor Local Gratuito.'
+              : 'No se introdujo API Key: lectura generada con el Motor Local Gratuito.',
           );
         }
         const md = generateLocalReading(pregunta, config.enfoque, cartasList);
@@ -286,7 +289,9 @@ export function App(): React.ReactElement {
         if (nuevoConfig.motor === 'local' || missingApiKey) {
           if (missingApiKey) {
             setFallbackNotice(
-              'No se introdujo API Key: lectura generada con el Motor Local Gratuito.',
+              getCourtesyRemaining() === 0
+                ? 'Has completado tus 10 lecturas de cortesía con IA: lectura generada con el Motor Local Gratuito.'
+                : 'No se introdujo API Key: lectura generada con el Motor Local Gratuito.',
             );
           }
           const md = generateLocalReading(pregunta, nuevoConfig.enfoque, cartas);
