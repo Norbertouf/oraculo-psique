@@ -53,14 +53,13 @@ export const OracleGuideModal: React.FC<OracleGuideModalProps> = ({ isOpen, onCl
         <div className="mt-4 space-y-4 text-sm leading-relaxed text-parchment/90">
           <section className="rounded-xl border border-obsidianBorder bg-obsidian/70 p-3.5">
             <h3 className="font-serif text-base font-semibold text-gold-bright">
-              🎲 Azar Criptográfico Real (Sin trucos ni secuencias)
+              1. Azar Absoluto e Imparcial
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-parchment/85 sm:text-sm">
-              Las cartas se barajan usando entropía criptográfica real de tu sistema operativo (
-              <code className="font-mono text-gold">crypto.getRandomValues</code> con{' '}
-              <em>rejection sampling</em> sin sesgo). El mazo no tiene memoria: nadie —ni el creador
-              ni la IA— puede predecir o manipular qué carta saldrá después. Cada tirada es
-              matemáticamente única.
+              Las cartas del Oráculo que aparecen al barajar son totalmente fortuitas y responden a
+              un azar absoluto e imparcial. Cumplen con los estándares internacionales de
+              aleatoriedad segura e imparcialidad estadística. El mazo no tiene memoria: nadie —ni
+              el creador ni la IA— puede predecir o manipular qué carta saldrá después.
             </p>
           </section>
 

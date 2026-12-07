@@ -491,7 +491,9 @@ export function App(): React.ReactElement {
             <span aria-hidden="true">✦</span>
             <span>Noruf_Labs</span>
           </span>
-          <span>· Oráculo de la Psique v2.0 · Procesamiento local en tu navegador</span>
+          <span>
+            · Autor: Norberto Urrea Falla · norbertouf@gmail.com · WhatsApp: +34 693 79 77 77
+          </span>
         </p>
       </footer>
 

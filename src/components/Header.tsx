@@ -114,6 +114,8 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
           <span aria-hidden="true">|</span>
           <span className="font-mono italic">norbertouf@gmail.com</span>
+          <span aria-hidden="true">|</span>
+          <span className="font-mono">WhatsApp: +34 693 79 77 77</span>
         </div>
 
         <div
