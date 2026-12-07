@@ -350,6 +350,9 @@ export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
           <img
             src={imgSrc}
             alt={`${nombre} — ${arquetipo}`}
+            width={144}
+            height={192}
+            decoding="async"
             onError={() => setImgError(true)}
             className={`h-full w-full rounded-md object-cover brightness-125 contrast-105 saturate-110 transition-transform duration-200 ${
               invertida ? 'rotate-180' : ''

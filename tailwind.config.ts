@@ -14,7 +14,7 @@ const config: Config = {
           bright: '#f0cf65',
         },
         parchment: '#e6e4dc',
-        muted: '#8a8ba0',
+        muted: '#a0a2b8',
       },
       fontFamily: {
         serif: ['Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif'],
