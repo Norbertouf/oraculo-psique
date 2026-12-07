@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import arcanosData from '../../data/arcanos.json';
 import type { Arcano } from '../../types/oracle';
 import { drawArcanos, secureRandomInt } from '../cryptoShuffle';
+import { FULL_DECK, getDeckByMode, MAJOR_ARCANA } from '../deckData';
 
 const ARCANOS = arcanosData as Arcano[];
 
@@ -70,6 +71,19 @@ describe('cryptoShuffle (Barajado Criptográfico Real)', () => {
     for (let i = 0; i < 100; i++) {
       const [carta] = drawArcanos(ARCANOS, '1-carta', false);
       expect(carta.invertida).toBe(false);
+    }
+  });
+
+  it('soporta tanto el mazo de 22 Mayores como la Baraja Completa de 78 cartas sin repeticiones', () => {
+    expect(getDeckByMode('mayores')).toHaveLength(22);
+    expect(getDeckByMode('completa')).toHaveLength(78);
+    expect(MAJOR_ARCANA).toHaveLength(22);
+    expect(new Set(FULL_DECK.map((c) => c.id)).size).toBe(78);
+
+    for (let i = 0; i < 200; i++) {
+      const tirada78 = drawArcanos(getDeckByMode('completa'), '5-decision', true);
+      expect(tirada78).toHaveLength(5);
+      expect(new Set(tirada78.map((c) => c.arcano.id)).size).toBe(5);
     }
   });
 });

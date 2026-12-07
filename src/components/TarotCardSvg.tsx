@@ -204,6 +204,51 @@ function renderArcanaGlyph(simbolo: string): React.ReactNode {
           <path d="M36 44 Q60 28 84 44" strokeDasharray="3 3" />
         </g>
       );
+    case 'bastos':
+      return (
+        <g>
+          <line x1="60" y1="42" x2="60" y2="108" strokeWidth="2.2" />
+          <path d="M60 28 C66 36, 66 44, 60 50 C54 44, 54 36, 60 28 Z" fill="#D4AF37" fillOpacity="0.85" />
+          <path d="M60 66 C50 62, 46 54, 48 48" />
+          <path d="M60 78 C70 74, 74 66, 72 60" />
+          <path d="M60 90 C52 88, 49 82, 50 77" />
+          <circle cx="60" cy="108" r="3" fill="#D4AF37" />
+        </g>
+      );
+    case 'copas':
+      return (
+        <g>
+          <path d="M40 46 L80 46 C79 68, 71 78, 60 80 C49 78, 41 68, 40 46 Z" />
+          <line x1="60" y1="80" x2="60" y2="100" />
+          <path d="M46 102 Q60 97 74 102" />
+          <path d="M48 56 Q60 62 72 56" strokeOpacity="0.65" />
+          <path d="M60 32 C64 38, 64 42, 60 44 C56 42, 56 38, 60 32 Z" fill="#D4AF37" fillOpacity="0.85" />
+        </g>
+      );
+    case 'espadas':
+      return (
+        <g>
+          <polygon points="60,28 65,42 63,84 57,84 55,42" fill="#D4AF37" fillOpacity="0.18" />
+          <line x1="60" y1="30" x2="60" y2="104" strokeWidth="1.8" />
+          <path d="M42 84 Q60 89 78 84" strokeWidth="2" />
+          <circle cx="60" cy="105" r="4" fill="#D4AF37" />
+          <line x1="40" y1="48" x2="48" y2="54" strokeOpacity="0.55" />
+          <line x1="80" y1="48" x2="72" y2="54" strokeOpacity="0.55" />
+        </g>
+      );
+    case 'oros':
+      return (
+        <g>
+          <circle cx="60" cy="68" r="27" />
+          <circle cx="60" cy="68" r="22" strokeOpacity="0.45" strokeDasharray="2 2" />
+          <polygon
+            points="60,44 65,61 83,61 68,71 74,88 60,78 46,88 52,71 37,61 55,61"
+            fill="#D4AF37"
+            fillOpacity="0.2"
+          />
+          <circle cx="60" cy="68" r="3" fill="#D4AF37" />
+        </g>
+      );
     case 'world':
     default:
       return (
@@ -218,6 +263,13 @@ function renderArcanaGlyph(simbolo: string): React.ReactNode {
       );
   }
 }
+
+const MINOR_SUIT_HEADER: Record<string, string> = {
+  bastos: 'BASTOS · FUEGO',
+  copas: 'COPAS · AGUA',
+  espadas: 'ESPADAS · AIRE',
+  oros: 'OROS · TIERRA',
+};
 
 export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
   arcanoId,
@@ -236,10 +288,12 @@ export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
     setImgError(false);
   }, [arcanoId]);
 
+  const isMajorWebp = arcanoId !== undefined && /^\d+$/.test(arcanoId);
   const baseUrl = import.meta.env.BASE_URL || '/';
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const imgSrc = arcanoId !== undefined ? `${normalizedBase}cards/${arcanoId}.webp` : null;
+  const imgSrc = isMajorWebp ? `${normalizedBase}cards/${arcanoId}.webp` : null;
   const showIllustration = Boolean(revelada && imgSrc && !imgError);
+  const minorHeader = MINOR_SUIT_HEADER[simbolo];
   if (!revelada) {
     return (
       <button
@@ -305,27 +359,50 @@ export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
       ) : (
         <svg
           viewBox="0 0 120 170"
-          className="h-48 w-36 rounded-lg border border-gold/50 bg-obsidian"
+          role="img"
+          aria-label={`${nombre} — ${arquetipo}`}
+          className="h-48 w-36 rounded-lg border border-gold/60 bg-gradient-to-b from-[#161923] via-obsidian to-[#0e1016] shadow-inner"
           fill="none"
           stroke="#D4AF37"
-          strokeWidth="1.6"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <rect x="5" y="5" width="110" height="160" rx="4" strokeOpacity="0.55" />
-          <rect x="10" y="10" width="100" height="150" rx="2" strokeOpacity="0.25" />
+          <rect x="5" y="5" width="110" height="160" rx="4" strokeOpacity="0.65" />
+          <rect x="10" y="10" width="100" height="150" rx="2" strokeOpacity="0.28" />
+          <circle cx="14" cy="14" r="1.3" fill="#D4AF37" stroke="none" />
+          <circle cx="106" cy="14" r="1.3" fill="#D4AF37" stroke="none" />
+          <circle cx="14" cy="156" r="1.3" fill="#D4AF37" stroke="none" />
+          <circle cx="106" cy="156" r="1.3" fill="#D4AF37" stroke="none" />
+          {minorHeader && (
+            <text
+              x="60"
+              y="23"
+              textAnchor="middle"
+              fill="#D4AF37"
+              fillOpacity="0.82"
+              stroke="none"
+              fontSize="6.5"
+              fontFamily="Consolas, monospace"
+              letterSpacing="1.1"
+            >
+              {minorHeader}
+            </text>
+          )}
           <g transform={invertida ? 'rotate(180 60 68)' : undefined}>
             {renderArcanaGlyph(simbolo)}
           </g>
+          <line x1="28" y1="120" x2="92" y2="120" strokeOpacity="0.35" strokeWidth="0.9" />
           <text
             x="60"
-            y="134"
+            y="135"
             textAnchor="middle"
-            fill="#D4AF37"
+            fill="#f0d27a"
             stroke="none"
-            fontSize="10"
+            fontSize="9.5"
+            fontWeight="bold"
             fontFamily="Georgia, serif"
-            letterSpacing="1.5"
+            letterSpacing="1.4"
           >
             {numeroRomano}
           </text>
@@ -335,7 +412,7 @@ export const TarotCardSvg: React.FC<TarotCardSvgProps> = ({
             textAnchor="middle"
             fill="#e6e4dc"
             stroke="none"
-            fontSize="8.5"
+            fontSize="7.5"
             fontFamily="Georgia, serif"
           >
             {nombre.toUpperCase()}

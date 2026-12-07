@@ -1,5 +1,9 @@
 export type EnfoqueOraculo = 'junguiano' | 'mistico';
 
+export type TipoMazo = 'mayores' | 'completa';
+
+export type PaloArcanoMenor = 'bastos' | 'copas' | 'espadas' | 'oros';
+
 export type TipoTirada = '1-carta' | '3-cartas' | '5-decision';
 
 export type MotorLectura = 'local' | 'byok';
@@ -37,6 +41,9 @@ export interface Arcano {
   numeroRomano: string;
   nombre: string;
   arquetipo: string;
+  arcanaType?: 'mayor' | 'menor';
+  palo?: PaloArcanoMenor;
+  elemento?: 'Fuego' | 'Agua' | 'Aire' | 'Tierra';
   esencia: {
     upright: string;
     reversed: string;
@@ -72,6 +79,7 @@ export interface LecturaResultado {
     invertida: boolean;
     posicion: PosicionTirada;
     simboloSvg: string;
+    palo?: PaloArcanoMenor;
   }>;
   markdown: string;
 }
@@ -79,6 +87,7 @@ export interface LecturaResultado {
 export interface ConfiguracionOraculo {
   motor: MotorLectura;
   enfoque: EnfoqueOraculo;
+  tipoMazo: TipoMazo;
   tipoTirada: TipoTirada;
   permitirInvertidas: boolean;
   proveedor: ProveedorLLM;

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import arcanosData from '../../data/arcanos.json';
 import type { Arcano, CartaExtraida, EnfoqueOraculo } from '../../types/oracle';
+import { FULL_DECK } from '../deckData';
+import { MINOR_ARCANA } from '../minorArcana';
 import { enforceMaxWords, generateLocalReading } from '../localEngine';
 import { buildMasterPrompt } from '../promptBuilder';
 
@@ -112,5 +114,41 @@ describe('localEngine y arcanos.json (Motor Offline Literario)', () => {
       expect(prompt5).toContain('[Camino B · Desarrollo]');
       expect(prompt5).toContain('[Camino B · Desenlace]');
     }
+  });
+
+  it('valida la integridad de los 56 Arcanos Menores (78 en total) y genera lecturas offline con ellos', () => {
+    expect(MINOR_ARCANA).toHaveLength(56);
+    expect(FULL_DECK).toHaveLength(78);
+
+    for (const palo of ['bastos', 'copas', 'espadas', 'oros'] as const) {
+      const delPalo = MINOR_ARCANA.filter((c) => c.palo === palo);
+      expect(delPalo).toHaveLength(14);
+    }
+
+    for (const arcano of MINOR_ARCANA) {
+      const bloques = [
+        arcano.junguiano.upright,
+        arcano.junguiano.reversed,
+        arcano.mistico.upright,
+        arcano.mistico.reversed,
+      ];
+      for (const b of bloques) {
+        expect(b.veredictoBase).toMatch(VERDICT_PREFIX_REGEX);
+        expect(countWords(b.veredictoBase)).toBeLessThanOrEqual(15);
+        expect(b.preguntaMesa.trim().length).toBeGreaterThan(10);
+      }
+    }
+
+    const tiradaMenor: CartaExtraida[] = [
+      { arcano: MINOR_ARCANA[0], invertida: false, posicion: 'Origen / Bloqueo', revelada: true },
+      { arcano: MINOR_ARCANA[20], invertida: true, posicion: 'Realidad Presente', revelada: true },
+      { arcano: MINOR_ARCANA[55], invertida: false, posicion: 'Desenlace Potencial', revelada: true },
+    ];
+    const md = generateLocalReading('¿Conviene cerrar este acuerdo este mes?', 'mistico', tiradaMenor);
+    expect(md).toContain('As de Bastos');
+    expect(md).toContain('Rey de Oros');
+    const verdict = extractVerdict(md);
+    expect(verdict).toMatch(VERDICT_PREFIX_REGEX);
+    expect(countWords(verdict)).toBeLessThanOrEqual(15);
   });
 });

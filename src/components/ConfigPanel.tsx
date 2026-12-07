@@ -4,7 +4,14 @@ import {
   getDefaultModelForProvider,
   LLM_MODELS_BY_PROVIDER,
 } from '../services/llm/modelsCatalog';
-import type { ConfiguracionOraculo, EnfoqueOraculo, MotorLectura, ProveedorLLM, TipoTirada } from '../types/oracle';
+import type {
+  ConfiguracionOraculo,
+  EnfoqueOraculo,
+  MotorLectura,
+  ProveedorLLM,
+  TipoMazo,
+  TipoTirada,
+} from '../types/oracle';
 
 const PROVIDER_META: Record<
   ProveedorLLM,
@@ -116,6 +123,47 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
       className="no-print rounded-2xl border border-obsidianBorder bg-obsidianLight p-4 shadow-lg sm:p-5"
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Selector de Mazo */}
+        <div className="sm:col-span-2">
+          <label className="mb-1.5 block text-xs font-mono uppercase tracking-wider text-gold">
+            Mazo del Oráculo
+          </label>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {(
+              [
+                {
+                  id: 'mayores',
+                  label: 'Arcanos Mayores (22)',
+                  sub: 'Decisiones esenciales y arquetípicas',
+                },
+                {
+                  id: 'completa',
+                  label: 'Baraja Completa (78)',
+                  sub: 'Matices cotidianos, tiempos y acciones concretas',
+                },
+              ] as Array<{ id: TipoMazo; label: string; sub: string }>
+            ).map((opt) => {
+              const active = config.tipoMazo === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => update('tipoMazo', opt.id)}
+                  className={`rounded-xl border px-3 py-2 text-left transition ${
+                    active
+                      ? 'border-gold bg-gold/15 text-gold-bright'
+                      : 'border-obsidianBorder bg-obsidian text-muted hover:border-gold/40 hover:text-parchment'
+                  } disabled:opacity-50`}
+                >
+                  <div className="text-xs font-semibold sm:text-sm">{opt.label}</div>
+                  <div className="text-[11px] opacity-80">{opt.sub}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Selector de Tirada */}
         <div className="sm:col-span-2">
           <label className="mb-1.5 block text-xs font-mono uppercase tracking-wider text-gold">

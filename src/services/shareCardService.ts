@@ -3,14 +3,15 @@ import {
   parseHeroVerdict,
   type VerdictBadge,
 } from '../core/verdictParser';
-import type { LecturaResultado } from '../types/oracle';
+import type { LecturaResultado, PaloArcanoMenor } from '../types/oracle';
 
 export const SHARE_CARD_WIDTH = 1080;
 export const SHARE_CARD_HEIGHT = 1350;
 
 export interface ShareCardItem {
   id: string;
-  imageUrl: string;
+  imageUrl: string | null;
+  palo?: PaloArcanoMenor;
   nombre: string;
   numeroRomano: string;
   posicion: string;
@@ -68,14 +69,27 @@ export function buildShareCardPayload(
         ? 'La Decisión · 5 Cartas'
         : 'Evolución Cruda · 3 Cartas';
 
-  const cards: ShareCardItem[] = lectura.cartas.map((c) => ({
-    id: c.id,
-    imageUrl: `${baseUrl}cards/${c.id}.webp`,
-    nombre: c.nombre,
-    numeroRomano: c.numeroRomano,
-    posicion: c.posicion,
-    invertida: c.invertida,
-  }));
+  const cards: ShareCardItem[] = lectura.cartas.map((c) => {
+    const isMajor = /^\d+$/.test(c.id);
+    const inferredPalo: PaloArcanoMenor | undefined =
+      c.palo ??
+      (c.simboloSvg === 'bastos' ||
+      c.simboloSvg === 'copas' ||
+      c.simboloSvg === 'espadas' ||
+      c.simboloSvg === 'oros'
+        ? c.simboloSvg
+        : undefined);
+
+    return {
+      id: c.id,
+      imageUrl: isMajor ? `${baseUrl}cards/${c.id}.webp` : null,
+      palo: inferredPalo,
+      nombre: c.nombre,
+      numeroRomano: c.numeroRomano,
+      posicion: c.posicion,
+      invertida: c.invertida,
+    };
+  });
 
   const dateSlug = lectura.fechaIso.slice(0, 10) || new Date().toISOString().slice(0, 10);
 
@@ -150,6 +164,108 @@ function wrapLines(
   return lines;
 }
 
+const SUIT_CANVAS_LABEL: Record<PaloArcanoMenor, string> = {
+  bastos: 'BASTOS · FUEGO',
+  copas: 'COPAS · AGUA',
+  espadas: 'ESPADAS · AIRE',
+  oros: 'OROS · TIERRA',
+};
+
+function drawMinorSuitEmblem(
+  ctx: CanvasRenderingContext2D,
+  palo: PaloArcanoMenor,
+  cx: number,
+  cy: number,
+  scale: number,
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = '#D4AF37';
+  ctx.fillStyle = '#D4AF37';
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (palo === 'bastos') {
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.lineTo(0, 48);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -54);
+    ctx.bezierCurveTo(10, -42, 10, -30, 0, -22);
+    ctx.bezierCurveTo(-10, -30, -10, -42, 0, -54);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -4);
+    ctx.quadraticCurveTo(-16, -10, -18, -22);
+    ctx.moveTo(0, 12);
+    ctx.quadraticCurveTo(16, 6, 18, -6);
+    ctx.stroke();
+  } else if (palo === 'copas') {
+    ctx.beginPath();
+    ctx.moveTo(-28, -28);
+    ctx.lineTo(28, -28);
+    ctx.bezierCurveTo(26, 4, 15, 16, 0, 18);
+    ctx.bezierCurveTo(-15, 16, -26, 4, -28, -28);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 18);
+    ctx.lineTo(0, 42);
+    ctx.moveTo(-18, 44);
+    ctx.quadraticCurveTo(0, 38, 18, 44);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -46);
+    ctx.bezierCurveTo(6, -38, 6, -33, 0, -30);
+    ctx.bezierCurveTo(-6, -33, -6, -38, 0, -46);
+    ctx.fill();
+  } else if (palo === 'espadas') {
+    ctx.beginPath();
+    ctx.moveTo(0, -52);
+    ctx.lineTo(7, -34);
+    ctx.lineTo(4, 24);
+    ctx.lineTo(-4, 24);
+    ctx.lineTo(-7, -34);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.22)';
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -50);
+    ctx.lineTo(0, 46);
+    ctx.moveTo(-24, 24);
+    ctx.quadraticCurveTo(0, 30, 24, 24);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 48, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#D4AF37';
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, 0, 36, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    const rOuter = 28;
+    const rInner = 11;
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? rOuter : rInner;
+      const angle = (-Math.PI / 2) + (i * Math.PI) / 5;
+      const px = Math.cos(angle) * r;
+      const py = Math.sin(angle) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.22)';
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 function drawTarotCardOnCanvas(
   ctx: CanvasRenderingContext2D,
   item: ShareCardItem,
@@ -198,13 +314,41 @@ function drawTarotCardOnCanvas(
     }
     ctx.restore();
   } else {
-    ctx.fillStyle = '#0b0c10';
+    // Editorial gold-on-obsidian vector plate for Minor Arcana
+    const plateGrad = ctx.createLinearGradient(innerX, innerY, innerX, innerY + innerH);
+    plateGrad.addColorStop(0, '#171b26');
+    plateGrad.addColorStop(0.5, '#0b0c10');
+    plateGrad.addColorStop(1, '#11131b');
     drawRoundedRect(ctx, innerX, innerY, innerW, innerH, 8);
+    ctx.fillStyle = plateGrad;
     ctx.fill();
-    ctx.fillStyle = '#D4AF37';
-    ctx.font = 'bold 28px Georgia, serif';
+
+    drawRoundedRect(ctx, innerX + 8, innerY + 8, innerW - 16, innerH - 16, 5);
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
     ctx.textAlign = 'center';
-    ctx.fillText(item.numeroRomano, cx, y + cardH / 2 + 10);
+    if (item.palo) {
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.85)';
+      ctx.font = compactLabel ? '600 11px Consolas, monospace' : '600 14px Consolas, monospace';
+      ctx.fillText(SUIT_CANVAS_LABEL[item.palo], cx, innerY + (compactLabel ? 28 : 38));
+
+      ctx.save();
+      const emblemCy = innerY + innerH * 0.48;
+      if (item.invertida) {
+        ctx.translate(cx, emblemCy);
+        ctx.rotate(Math.PI);
+        drawMinorSuitEmblem(ctx, item.palo, 0, 0, compactLabel ? 0.95 : 1.45);
+      } else {
+        drawMinorSuitEmblem(ctx, item.palo, cx, emblemCy, compactLabel ? 0.95 : 1.45);
+      }
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#f0d27a';
+    ctx.font = compactLabel ? 'bold 18px Georgia, serif' : 'bold 26px Georgia, serif';
+    ctx.fillText(item.numeroRomano, cx, innerY + innerH - (compactLabel ? 24 : 34));
   }
 
   // Card title under frame
@@ -271,7 +415,9 @@ export async function renderShareCardToPngBlob(lectura: LecturaResultado): Promi
   ctx.stroke();
 
   // 3. Load and draw revealed cards
-  const images = await Promise.all(payload.cards.map((c) => loadImage(c.imageUrl)));
+  const images = await Promise.all(
+    payload.cards.map((c) => (c.imageUrl ? loadImage(c.imageUrl) : Promise.resolve(null))),
+  );
   const count = payload.cards.length;
 
   if (count === 1) {

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import arcanosData from './data/arcanos.json';
 import { drawArcanos } from './core/cryptoShuffle';
+import { FULL_DECK, getDeckByMode } from './core/deckData';
 import { generateLocalReading } from './core/localEngine';
 import { buildMasterPrompt } from './core/promptBuilder';
 import { validateQuestionForShuffle } from './core/readingValidation';
@@ -32,7 +32,6 @@ import {
   printReadingPdf,
 } from './services/exportService';
 import type {
-  Arcano,
   CartaExtraida,
   ConfiguracionOraculo,
   LecturaResultado,
@@ -45,8 +44,6 @@ import { ReadingRitual } from './components/ReadingRitual';
 import { ReadingResult } from './components/ReadingResult';
 import { JournalDrawer } from './components/JournalDrawer';
 import { PrintableReading } from './components/PrintableReading';
-
-const ARCANOS = arcanosData as Arcano[];
 
 function createReadingId(): string {
   if (typeof globalThis.crypto?.randomUUID === 'function') {
@@ -104,6 +101,7 @@ export function App(): React.ReactElement {
     return {
       motor: 'byok',
       enfoque: 'mistico',
+      tipoMazo: 'mayores',
       tipoTirada: '1-carta',
       permitirInvertidas: false,
       proveedor: initialByok.proveedor,
@@ -177,6 +175,7 @@ export function App(): React.ReactElement {
         invertida: c.invertida,
         posicion: c.posicion,
         simboloSvg: c.arcano.simboloSvg,
+        palo: c.arcano.palo,
       })),
       markdown,
     }),
@@ -339,7 +338,8 @@ export function App(): React.ReactElement {
     setLecturaActual(null);
     setIsSaved(false);
 
-    const extraidas = drawArcanos(ARCANOS, config.tipoTirada, config.permitirInvertidas);
+    const mazoActivo = getDeckByMode(config.tipoMazo);
+    const extraidas = drawArcanos(mazoActivo, config.tipoTirada, config.permitirInvertidas);
     setCartas(extraidas);
     setFase('revelando');
   };
@@ -366,6 +366,7 @@ export function App(): React.ReactElement {
   const handleNewReading = () => {
     setConfig((prev) => ({
       ...prev,
+      tipoMazo: 'mayores',
       tipoTirada: '1-carta',
       enfoque: 'mistico',
       permitirInvertidas: false,
@@ -406,7 +407,7 @@ export function App(): React.ReactElement {
 
   const handleSelectJournalEntry = (entry: LecturaResultado) => {
     const reconstructed: CartaExtraida[] = entry.cartas.map((c) => {
-      const found = ARCANOS.find((a) => a.id === c.id) ?? ARCANOS[0];
+      const found = FULL_DECK.find((a) => a.id === c.id) ?? FULL_DECK[0];
       return {
         arcano: found,
         invertida: c.invertida,
@@ -452,6 +453,7 @@ export function App(): React.ReactElement {
               if (validationMsg) setValidationMsg(null);
             }}
             cartas={cartas}
+            deckSize={config.tipoMazo === 'completa' ? 78 : 22}
             fase={fase}
             validationMsg={validationMsg}
             onBarajar={handleBarajar}

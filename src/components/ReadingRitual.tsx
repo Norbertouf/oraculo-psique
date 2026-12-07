@@ -6,6 +6,7 @@ interface ReadingRitualProps {
   pregunta: string;
   onPreguntaChange: (value: string) => void;
   cartas: CartaExtraida[];
+  deckSize?: 22 | 78;
   fase: 'idle' | 'revelando' | 'generando' | 'resultado';
   validationMsg: string | null;
   onBarajar: () => void;
@@ -35,6 +36,7 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
   pregunta,
   onPreguntaChange,
   cartas,
+  deckSize = 22,
   fase,
   validationMsg,
   onBarajar,
@@ -67,7 +69,9 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
             </div>
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold/80">
-                Mazo en reposo · 22 Arcanos Mayores
+                {deckSize === 78
+                  ? 'Mazo en reposo · Baraja Completa (78 Arcanos)'
+                  : 'Mazo en reposo · 22 Arcanos Mayores'}
               </p>
               <p className="mt-0.5 font-serif text-sm italic text-parchment/90 sm:text-base">
                 Concéntrate en tu cuestión. El mazo aguarda en silencio.

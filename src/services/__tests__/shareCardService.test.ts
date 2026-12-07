@@ -87,4 +87,40 @@ describe('shareCardService (Tarjeta visual compartible 1080x1350)', () => {
     expect(payload.cards[3].invertida).toBe(true);
     expect(payload.cards[4].imageUrl).toBe('./cards/16.webp');
   });
+
+  it('soporta Arcanos Menores en la tarjeta compartible usando lámina vectorial de palo (imageUrl null)', () => {
+    const lecturaMenor: LecturaResultado = {
+      id: 'share-minor-1',
+      fechaIso: '2026-12-07T19:50:00.000Z',
+      pregunta: '¿Cómo enfoco esta negociación?',
+      enfoque: 'mistico',
+      tipoTirada: '1-carta',
+      motorUsado: 'local',
+      cartas: [
+        {
+          id: 'espadas-13',
+          nombre: 'Reina de Espadas',
+          numeroRomano: 'REINA',
+          arquetipo: 'El Criterio Independiente',
+          invertida: true,
+          posicion: 'Eje Central',
+          simboloSvg: 'espadas',
+          palo: 'espadas',
+        },
+      ],
+      markdown: '### 🧭 Veredicto e Inclinación del Oráculo\n> NO: La dureza excesiva nubla tu objetividad.',
+    };
+
+    const payload = buildShareCardPayload(lecturaMenor, './');
+    expect(payload.badge).toEqual({ kind: 'no', label: 'NO · FRENO ACTIVO' });
+    expect(payload.cards[0]).toEqual({
+      id: 'espadas-13',
+      imageUrl: null,
+      palo: 'espadas',
+      nombre: 'Reina de Espadas',
+      numeroRomano: 'REINA',
+      posicion: 'Eje Central',
+      invertida: true,
+    });
+  });
 });
