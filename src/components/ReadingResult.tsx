@@ -108,13 +108,26 @@ function parseHeroVerdict(markdown: string): ParsedVerdict | null {
   return { badge, sentence: cleanSentence, bodyMarkdown };
 }
 
-function extractDirectAnswerParagraph(bodyMarkdown: string): string {
-  const paragraphs = bodyMarkdown
+function extractFallbackHeadline(markdown: string): string {
+  const cleaned = markdown
+    .replace(/\*\*Para comentar en la mesa:\*\*[\s\S]*$/i, '')
+    .replace(/Para comentar en la mesa:[\s\S]*$/i, '')
     .split(/\n{2,}/)
     .map((block) => block.trim())
-    .filter((block) => block && !block.startsWith('#') && !block.startsWith('---'));
+    .filter((block) => block && !block.startsWith('#') && !block.startsWith('---'))
+    .map((block) =>
+      block
+        .replace(/^>\s*/gm, '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
+    .find(Boolean);
 
-  return paragraphs[0] ?? '';
+  if (!cleaned) return 'Observa las cartas reveladas y confía en tu criterio.';
+  const firstSentence = cleaned.match(/[^.!?]+[.!?]+/)?.[0]?.trim();
+  return firstSentence || cleaned;
 }
 
 function isAdminQueryActive(): boolean {
@@ -155,7 +168,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
 
   useEffect(() => {
     setShowFullReading(false);
-  }, [lectura?.id]);
+  }, [lectura?.id, lectura?.fechaIso]);
 
   if (!lectura && !apiError) return null;
 
@@ -191,8 +204,11 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   };
 
   const hero = lectura ? parseHeroVerdict(lectura.markdown) : null;
-  const directAnswer = lectura
-    ? extractDirectAnswerParagraph(hero ? hero.bodyMarkdown : lectura.markdown)
+  const verdictHeadline = lectura
+    ? (hero?.sentence || extractFallbackHeadline(lectura.markdown))
+        .replace(/\s*\*\*Para comentar en la mesa:\*\*[\s\S]*$/i, '')
+        .replace(/\s*Para comentar en la mesa:[\s\S]*$/i, '')
+        .trim()
     : '';
 
   const badgeStyles: Record<VerdictBadge['kind'], string> = {
@@ -296,9 +312,9 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
         </div>
       )}
 
-      {/* 2. VEREDICTO / RESPUESTA DIRECTA SIEMPRE ABIERTA EN PRIMER PLANO */}
+      {/* 2. VEREDICTO DEL ORÁCULO EN PRIMER PLANO (DEBAJO DE LAS CARTAS) */}
       {lectura && (
-        <div className="animate-card-reveal rounded-2xl border-2 border-gold bg-gradient-to-b from-[#171a24] to-obsidianLight p-5 shadow-[0_0_32px_rgba(212,175,55,0.14)] sm:p-7">
+        <div className="animate-card-reveal rounded-2xl border border-gold/60 bg-gradient-to-b from-[#171a24] to-obsidianLight p-5 shadow-[0_0_28px_rgba(212,175,55,0.12)] sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {hero ? (
               <span
@@ -310,37 +326,21 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
               </span>
             ) : (
               <span className="inline-flex items-center rounded-full border border-gold/60 bg-gold/15 px-3.5 py-1 font-mono text-xs font-bold tracking-wider text-gold-bright">
-                RESPUESTA DEL ORÁCULO
+                SÍ, CON ESTA CONDICIÓN
               </span>
             )}
             <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-              Veredicto · Respuesta Directa
+              VEREDICTO DEL ORÁCULO
             </span>
           </div>
 
-          {hero && (
-            <p className="mt-4 font-serif text-xl font-bold leading-snug text-parchment sm:text-2xl">
-              &ldquo;{hero.sentence}&rdquo;
-            </p>
-          )}
+          <p className="mt-4 font-serif text-2xl font-semibold leading-snug text-amber-50 sm:text-3xl">
+            &ldquo;{verdictHeadline}&rdquo;
+          </p>
 
-          {directAnswer && (
-            <div className="mt-3.5 text-sm leading-7 text-parchment/90 sm:text-base">
-              <ReactMarkdown
-                components={{
-                  p: ({ children }) => <p className="leading-7 text-parchment/90">{children}</p>,
-                  strong: ({ children }) => (
-                    <strong className="font-semibold text-gold-bright">{children}</strong>
-                  ),
-                }}
-              >
-                {directAnswer}
-              </ReactMarkdown>
-            </div>
-          )}
-
-          <p className="mt-4 border-t border-obsidianBorder/60 pt-3 text-xs text-muted">
-            Consulta: <span className="italic text-parchment/80">&ldquo;{lectura.pregunta}&rdquo;</span>
+          <p className="mt-4 text-xs text-muted">
+            Consulta:{' '}
+            <span className="italic text-parchment/80">&ldquo;{lectura.pregunta}&rdquo;</span>
           </p>
         </div>
       )}
