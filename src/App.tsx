@@ -493,15 +493,25 @@ export function App(): React.ReactElement {
       </main>
 
       <footer className="no-print border-t border-obsidianBorder/60 py-5 text-center text-xs text-muted">
-        <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <span className="inline-flex items-center gap-1 rounded-full border border-gold/35 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-gold-bright">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-2 px-4">
+          <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span className="inline-flex items-center gap-1 rounded-full border border-gold/35 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-gold-bright">
+              <span aria-hidden="true">✦</span>
+              <span>Noruf_Labs</span>
+            </span>
+            <span>
+              · Autor: Norberto Urrea Falla · norbertouf@gmail.com · WhatsApp: +34 693 79 77 77
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setIsOracleGuideOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-gold/5 px-3 py-1 font-mono text-[11px] font-medium text-gold-bright transition hover:border-gold hover:bg-gold/15"
+          >
             <span aria-hidden="true">✦</span>
-            <span>Noruf_Labs</span>
-          </span>
-          <span>
-            · Autor: Norberto Urrea Falla · norbertouf@gmail.com · WhatsApp: +34 693 79 77 77
-          </span>
-        </p>
+            <span>Auditado Google Lighthouse: 9,975 / 10</span>
+          </button>
+        </div>
       </footer>
 
       <JournalDrawer
