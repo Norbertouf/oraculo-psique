@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import {
+  extractFallbackHeadline,
+  parseHeroVerdict,
+  type VerdictBadge,
+} from '../core/verdictParser';
+import {
   detectProviderFromApiKey,
   getDefaultModelForProvider,
   LLM_MODELS_BY_PROVIDER,
@@ -53,81 +58,6 @@ interface ReadingResultProps {
   onDownloadMarkdown: () => void;
   onNewReading: () => void;
   onFallbackLocal: () => void;
-}
-
-type VerdictBadge =
-  | { kind: 'yes'; label: 'SÍ · CAMINO ABIERTO' }
-  | { kind: 'no'; label: 'NO · FRENO ACTIVO' }
-  | { kind: 'cond'; label: 'SÍ, CON ESTA CONDICIÓN' };
-
-interface ParsedVerdict {
-  badge: VerdictBadge;
-  sentence: string;
-  bodyMarkdown: string;
-}
-
-function classifyBadge(raw: string): { badge: VerdictBadge; cleanSentence: string } {
-  const trimmed = raw.trim();
-  const condMatch = trimmed.match(/^S[IÍ]\s*,?\s*CON\s+(UNA|ESTA)\s+CONDICI[OÓ]N\s*[:.\-–—]?\s*(.*)$/i);
-  if (condMatch) {
-    return {
-      badge: { kind: 'cond', label: 'SÍ, CON ESTA CONDICIÓN' },
-      cleanSentence: (condMatch[2] || trimmed).trim(),
-    };
-  }
-
-  const noMatch = trimmed.match(/^NO\s*[:.\-–—]\s*(.*)$/i);
-  if (noMatch) {
-    return {
-      badge: { kind: 'no', label: 'NO · FRENO ACTIVO' },
-      cleanSentence: (noMatch[1] || trimmed).trim(),
-    };
-  }
-
-  const yesMatch = trimmed.match(/^S[IÍ]\s*[:.\-–—]\s*(.*)$/i);
-  if (yesMatch) {
-    return {
-      badge: { kind: 'yes', label: 'SÍ · CAMINO ABIERTO' },
-      cleanSentence: (yesMatch[1] || trimmed).trim(),
-    };
-  }
-
-  return {
-    badge: { kind: 'cond', label: 'SÍ, CON ESTA CONDICIÓN' },
-    cleanSentence: trimmed,
-  };
-}
-
-function parseHeroVerdict(markdown: string): ParsedVerdict | null {
-  const regex = /###\s*🧭[^\n]*\n+>\s*([^\n]+)(?:\n+---)?\s*/;
-  const match = markdown.match(regex);
-  if (!match) return null;
-
-  const { badge, cleanSentence } = classifyBadge(match[1]);
-  const bodyMarkdown = markdown.replace(match[0], '').trim();
-  return { badge, sentence: cleanSentence, bodyMarkdown };
-}
-
-function extractFallbackHeadline(markdown: string): string {
-  const cleaned = markdown
-    .replace(/\*\*Para comentar en la mesa:\*\*[\s\S]*$/i, '')
-    .replace(/Para comentar en la mesa:[\s\S]*$/i, '')
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter((block) => block && !block.startsWith('#') && !block.startsWith('---'))
-    .map((block) =>
-      block
-        .replace(/^>\s*/gm, '')
-        .replace(/\*\*([^*]+)\*\*/g, '$1')
-        .replace(/\*([^*]+)\*/g, '$1')
-        .replace(/\s+/g, ' ')
-        .trim(),
-    )
-    .find(Boolean);
-
-  if (!cleaned) return 'Observa las cartas reveladas y confía en tu criterio.';
-  const firstSentence = cleaned.match(/[^.!?]+[.!?]+/)?.[0]?.trim();
-  return firstSentence || cleaned;
 }
 
 function isAdminQueryActive(): boolean {
