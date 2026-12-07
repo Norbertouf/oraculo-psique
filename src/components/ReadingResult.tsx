@@ -108,32 +108,13 @@ function parseHeroVerdict(markdown: string): ParsedVerdict | null {
   return { badge, sentence: cleanSentence, bodyMarkdown };
 }
 
-function extractBriefSynthesis(bodyMarkdown: string): string {
+function extractDirectAnswerParagraph(bodyMarkdown: string): string {
   const paragraphs = bodyMarkdown
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter((block) => block && !block.startsWith('#') && !block.startsWith('---'));
 
-  if (paragraphs.length === 0) return '';
-
-  const plain = paragraphs[0]
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/^>\s*/gm, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  const sentences = plain.match(/[^.!?]+[.!?]+/g);
-  if (sentences && sentences.length > 0) {
-    const first = sentences[0].trim();
-    const second = sentences[1]?.trim() ?? '';
-    if (second && first.length + second.length <= 250) {
-      return `${first} ${second}`;
-    }
-    return first.length <= 260 ? first : `${first.slice(0, 257).trimEnd()}…`;
-  }
-
-  return plain.length <= 260 ? plain : `${plain.slice(0, 257).trimEnd()}…`;
+  return paragraphs[0] ?? '';
 }
 
 function isAdminQueryActive(): boolean {
@@ -210,8 +191,8 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   };
 
   const hero = lectura ? parseHeroVerdict(lectura.markdown) : null;
-  const briefSynthesis = lectura
-    ? extractBriefSynthesis(hero ? hero.bodyMarkdown : lectura.markdown)
+  const directAnswer = lectura
+    ? extractDirectAnswerParagraph(hero ? hero.bodyMarkdown : lectura.markdown)
     : '';
 
   const badgeStyles: Record<VerdictBadge['kind'], string> = {
@@ -222,85 +203,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
 
   return (
     <section aria-label="Resultado de la Lectura" className="no-print space-y-6">
-      {/* 1. BLOQUE PROTAGONISTA NORUF_LABS: ARRIBA DEL TODO */}
-      {lectura && hero && (
-        <div className="animate-card-reveal rounded-2xl border-2 border-gold bg-gradient-to-b from-[#171a24] to-obsidianLight p-5 shadow-[0_0_32px_rgba(212,175,55,0.14)] sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center rounded-full border px-3.5 py-1 font-mono text-xs font-bold tracking-wider ${
-                badgeStyles[hero.badge.kind]
-              }`}
-            >
-              {hero.badge.label}
-            </span>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-              Veredicto del Oráculo
-            </span>
-          </div>
-
-          <p className="mt-4 font-serif text-xl font-bold leading-snug text-parchment sm:text-2xl">
-            &ldquo;{hero.sentence}&rdquo;
-          </p>
-
-          {briefSynthesis && (
-            <p className="mt-3 text-sm leading-relaxed text-parchment/85 sm:text-base">
-              {briefSynthesis}
-            </p>
-          )}
-
-          <p className="mt-3 text-xs text-muted">
-            Consulta: <span className="italic text-parchment/80">&ldquo;{lectura.pregunta}&rdquo;</span>
-          </p>
-        </div>
-      )}
-
-      {/* Aviso informativo transparente cuando BYOK cae a Motor Local por falta de API Key */}
-      {fallbackNotice && (
-        <div
-          role="status"
-          className="rounded-xl border border-amber-500/35 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-200/95 sm:text-sm"
-        >
-          ℹ️ {fallbackNotice}
-        </div>
-      )}
-
-      {/* Error BYOK + Reintentar o Fallback al Motor Local */}
-      {apiError && (
-        <div
-          role="alert"
-          className="rounded-2xl border border-red-500/40 bg-red-950/30 p-4 text-sm text-red-200 sm:p-5"
-        >
-          <p className="font-semibold text-red-100">No se pudo completar la lectura con IA externa</p>
-          <p className="mt-1 text-xs leading-relaxed text-red-200/90">{apiError}</p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              disabled={isReinterpreting}
-              onClick={onRetryByok}
-              className="rounded-xl border border-gold/50 bg-obsidian px-4 py-2 text-xs font-semibold text-gold-bright transition hover:bg-gold/10 disabled:opacity-50 sm:text-sm"
-            >
-              {isReinterpreting ? 'Reintentando...' : '🔄 Reintentar con IA'}
-            </button>
-            <button
-              type="button"
-              disabled={isReinterpreting}
-              onClick={onFallbackLocal}
-              className="rounded-xl bg-gold px-4 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-bright disabled:opacity-50 sm:text-sm"
-            >
-              ⚡ Generar ahora con Motor Local Gratuito
-            </button>
-            <button
-              type="button"
-              onClick={onNewReading}
-              className="rounded-xl border border-obsidianBorder bg-obsidian px-4 py-2 text-xs font-medium text-parchment hover:border-gold"
-            >
-              Nueva Consulta
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 2. CARTAS REVELADAS (DEBAJO DEL VEREDICTO PROTAGONISTA) */}
+      {/* 1. CARTAS REVELADAS EN PRIMER PLANO */}
       {cartas.length > 0 && (
         <div className="rounded-2xl border border-gold/30 bg-obsidianLight/70 p-4 sm:p-6">
           {cartas.length === 5 ? (
@@ -390,6 +293,101 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* 2. VEREDICTO / RESPUESTA DIRECTA SIEMPRE ABIERTA EN PRIMER PLANO */}
+      {lectura && (
+        <div className="animate-card-reveal rounded-2xl border-2 border-gold bg-gradient-to-b from-[#171a24] to-obsidianLight p-5 shadow-[0_0_32px_rgba(212,175,55,0.14)] sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {hero ? (
+              <span
+                className={`inline-flex items-center rounded-full border px-3.5 py-1 font-mono text-xs font-bold tracking-wider ${
+                  badgeStyles[hero.badge.kind]
+                }`}
+              >
+                {hero.badge.label}
+              </span>
+            ) : (
+              <span className="inline-flex items-center rounded-full border border-gold/60 bg-gold/15 px-3.5 py-1 font-mono text-xs font-bold tracking-wider text-gold-bright">
+                RESPUESTA DEL ORÁCULO
+              </span>
+            )}
+            <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
+              Veredicto · Respuesta Directa
+            </span>
+          </div>
+
+          {hero && (
+            <p className="mt-4 font-serif text-xl font-bold leading-snug text-parchment sm:text-2xl">
+              &ldquo;{hero.sentence}&rdquo;
+            </p>
+          )}
+
+          {directAnswer && (
+            <div className="mt-3.5 text-sm leading-7 text-parchment/90 sm:text-base">
+              <ReactMarkdown
+                components={{
+                  p: ({ children }) => <p className="leading-7 text-parchment/90">{children}</p>,
+                  strong: ({ children }) => (
+                    <strong className="font-semibold text-gold-bright">{children}</strong>
+                  ),
+                }}
+              >
+                {directAnswer}
+              </ReactMarkdown>
+            </div>
+          )}
+
+          <p className="mt-4 border-t border-obsidianBorder/60 pt-3 text-xs text-muted">
+            Consulta: <span className="italic text-parchment/80">&ldquo;{lectura.pregunta}&rdquo;</span>
+          </p>
+        </div>
+      )}
+
+      {/* Aviso informativo transparente cuando BYOK cae a Motor Local por falta de API Key */}
+      {fallbackNotice && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-500/35 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-200/95 sm:text-sm"
+        >
+          ℹ️ {fallbackNotice}
+        </div>
+      )}
+
+      {/* Error BYOK + Reintentar o Fallback al Motor Local */}
+      {apiError && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-500/40 bg-red-950/30 p-4 text-sm text-red-200 sm:p-5"
+        >
+          <p className="font-semibold text-red-100">No se pudo completar la lectura con IA externa</p>
+          <p className="mt-1 text-xs leading-relaxed text-red-200/90">{apiError}</p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              disabled={isReinterpreting}
+              onClick={onRetryByok}
+              className="rounded-xl border border-gold/50 bg-obsidian px-4 py-2 text-xs font-semibold text-gold-bright transition hover:bg-gold/10 disabled:opacity-50 sm:text-sm"
+            >
+              {isReinterpreting ? 'Reintentando...' : '🔄 Reintentar con IA'}
+            </button>
+            <button
+              type="button"
+              disabled={isReinterpreting}
+              onClick={onFallbackLocal}
+              className="rounded-xl bg-gold px-4 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-bright disabled:opacity-50 sm:text-sm"
+            >
+              ⚡ Generar ahora con Motor Local Gratuito
+            </button>
+            <button
+              type="button"
+              onClick={onNewReading}
+              className="rounded-xl border border-obsidianBorder bg-obsidian px-4 py-2 text-xs font-medium text-parchment hover:border-gold"
+            >
+              Nueva Consulta
+            </button>
+          </div>
         </div>
       )}
 
