@@ -8,7 +8,15 @@
       content="Inteligencia Arquetípica y Tarot Evolutivo. 22 Arcanos Mayores ilustrados, barajado criptográfico real, motor offline y soporte BYOK 100 % privado en tu navegador. Por Noruf_Labs."
     />
     <meta name="author" content="Norberto Urrea Falla · Noruf_Labs" />
-    <meta name="theme-color" content="#0b0c10" />
+    <meta name="theme-color" content="#0a0a0c" />
+
+    <!-- PWA & Apple Touch -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Oráculo Psique" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -33,6 +41,37 @@
     <meta name="twitter:image" content="https://norbertouf.github.io/oraculo-psique/og-cover.jpg" />
 
     <title>Oráculo de la Psique — Noruf_Labs</title>
+
+    <!-- Datos estructurados (Schema.org WebApplication) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Oráculo de la Psique",
+        "alternateName": "Oráculo Psique · Noruf_Labs",
+        "url": "https://norbertouf.github.io/oraculo-psique/",
+        "image": "https://norbertouf.github.io/oraculo-psique/og-cover.jpg",
+        "description": "Inteligencia Arquetípica y Tarot Evolutivo. 22 Arcanos Mayores ilustrados, barajado criptográfico imparcial, motor offline gratuito y soporte BYOK 100% privado en tu navegador.",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web, iOS, Android, Windows, macOS",
+        "inLanguage": "es",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Norberto Urrea Falla",
+          "email": "mailto:norbertouf@gmail.com"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Noruf_Labs"
+        }
+      }
+    </script>
   </head>
   <body class="bg-obsidian text-parchment antialiased selection:bg-gold/30 selection:text-gold-bright">
     <div id="root"></div>

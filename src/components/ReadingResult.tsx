@@ -5,6 +5,7 @@ import {
   parseHeroVerdict,
   type VerdictBadge,
 } from '../core/verdictParser';
+import { downloadShareCardPng } from '../services/shareCardService';
 import {
   detectProviderFromApiKey,
   getDefaultModelForProvider,
@@ -86,6 +87,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   onFallbackLocal,
 }) => {
   const [showFullReading, setShowFullReading] = useState(false);
+  const [isExportingCard, setIsExportingCard] = useState(false);
   const [isBarOpen, setIsBarOpen] = useState(false);
   const [showReintAdvanced, setShowReintAdvanced] = useState<boolean>(() => isAdminQueryActive());
   const [showKey, setShowKey] = useState(false);
@@ -420,6 +422,24 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
               }`}
             >
               {isSaved ? '✓ Guardado en Diario' : '💾 Guardar en Diario'}
+            </button>
+
+            <button
+              type="button"
+              disabled={isExportingCard}
+              onClick={async () => {
+                if (!lectura || isExportingCard) return;
+                setIsExportingCard(true);
+                try {
+                  await downloadShareCardPng(lectura);
+                } finally {
+                  setIsExportingCard(false);
+                }
+              }}
+              aria-label="Guardar tarjeta visual en PNG para compartir"
+              className="rounded-xl border border-gold/50 bg-gold/10 px-4 py-2.5 text-xs font-semibold text-gold-bright transition hover:border-gold hover:bg-gold/20 disabled:opacity-60 sm:text-sm"
+            >
+              {isExportingCard ? '⏳ Generando tarjeta...' : '🖼️ Guardar tarjeta visual'}
             </button>
 
             <button

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 interface ApiKeyGuideModalProps {
   isOpen: boolean;
@@ -6,6 +6,17 @@ interface ApiKeyGuideModalProps {
 }
 
 export const ApiKeyGuideModal: React.FC<ApiKeyGuideModalProps> = ({ isOpen, onClose }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -14,8 +25,12 @@ export const ApiKeyGuideModal: React.FC<ApiKeyGuideModalProps> = ({ isOpen, onCl
       role="dialog"
       aria-modal="true"
       aria-labelledby="guide-modal-title"
+      onClick={onClose}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gold/40 bg-obsidianLight p-5 shadow-2xl sm:p-6">
+      <div
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gold/40 bg-obsidianLight p-5 shadow-2xl sm:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-start justify-between gap-3 border-b border-obsidianBorder pb-3">
           <div>
             <h2 id="guide-modal-title" className="font-serif text-xl font-bold text-gold-bright">

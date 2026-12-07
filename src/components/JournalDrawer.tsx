@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { LecturaResultado } from '../types/oracle';
 
 interface JournalDrawerProps {
@@ -33,6 +33,17 @@ export const JournalDrawer: React.FC<JournalDrawerProps> = ({
     );
   }, [entries, query]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -41,8 +52,12 @@ export const JournalDrawer: React.FC<JournalDrawerProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Diario de Lecturas Privado"
+      onClick={onClose}
     >
-      <div className="flex h-full w-full max-w-md flex-col border-l border-obsidianBorder bg-obsidianLight shadow-2xl">
+      <div
+        className="flex h-full w-full max-w-md flex-col border-l border-obsidianBorder bg-obsidianLight shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-obsidianBorder p-4">
           <div>
             <h2 className="font-serif text-lg font-bold text-gold-bright">
