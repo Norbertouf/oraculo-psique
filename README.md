@@ -65,3 +65,11 @@ Este repositorio incluye el flujo oficial en `.github/workflows/deploy.yml`. Cad
 
 - **Laboratorio:** `Noruf_Labs`
 - **Autor:** Norberto Urrea Falla (`norbertouf@gmail.com`)
+
+---
+
+## ⚖️ Autoría y Derechos de Autor
+
+© 2026 Norberto Urrea Falla · Noruf_Labs. Todos los derechos reservados.
+
+El código fuente, la arquitectura, los textos interpretativos, el diseño visual y los activos originales de Oráculo de la Psique se publican únicamente con fines de demostración, transparencia técnica y auditoría pública. Queda prohibida su reproducción total o parcial, redistribución, modificación o uso comercial sin autorización expresa por escrito de su autor.
