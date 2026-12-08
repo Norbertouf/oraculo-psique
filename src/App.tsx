@@ -4,7 +4,7 @@ import { FULL_DECK, getDeckByMode } from './core/deckData';
 import { generateLocalReading } from './core/localEngine';
 import { buildMasterPrompt } from './core/promptBuilder';
 import { validateQuestionForShuffle } from './core/readingValidation';
-import { getLLMAdapter } from './services/llm/llmFactory';
+import { getLLMAdapter, resolveByokTargetForVoice } from './services/llm/llmFactory';
 import {
   generateCourtesyReading,
   getCourtesyRemaining,
@@ -101,6 +101,7 @@ export function App(): React.ReactElement {
     return {
       motor: 'byok',
       enfoque: 'mistico',
+      voz: 'sensato',
       tipoMazo: 'mayores',
       tipoTirada: '1-carta',
       permitirInvertidas: false,
@@ -159,12 +160,13 @@ export function App(): React.ReactElement {
       cartasList: readonly CartaExtraida[],
       markdown: string,
       motorUsado: LecturaResultado['motorUsado'],
-      overrideConfig?: Pick<ConfiguracionOraculo, 'enfoque' | 'tipoTirada'>,
+      overrideConfig?: Pick<ConfiguracionOraculo, 'enfoque' | 'tipoTirada' | 'voz'>,
     ): LecturaResultado => ({
       id: createReadingId(),
       fechaIso: new Date().toISOString(),
       pregunta: pregunta.trim(),
       enfoque: overrideConfig?.enfoque ?? config.enfoque,
+      voz: overrideConfig?.voz ?? config.voz,
       tipoTirada: overrideConfig?.tipoTirada ?? config.tipoTirada,
       motorUsado,
       cartas: cartasList.map((c) => ({
@@ -179,7 +181,7 @@ export function App(): React.ReactElement {
       })),
       markdown,
     }),
-    [config.enfoque, config.tipoTirada, pregunta],
+    [config.enfoque, config.tipoTirada, config.voz, pregunta],
   );
 
   const ejecutarLectura = useCallback(
@@ -191,8 +193,8 @@ export function App(): React.ReactElement {
       if (missingApiKey && isCourtesyAvailable()) {
         setFase('generando');
         try {
-          const prompt = buildMasterPrompt(pregunta, config.enfoque, cartasList);
-          const { text, remaining } = await generateCourtesyReading(prompt);
+          const prompt = buildMasterPrompt(pregunta, config.enfoque, cartasList, config.voz);
+          const { text, remaining } = await generateCourtesyReading(prompt, config.voz);
           const res = buildLecturaObject(cartasList, text, 'courtesy');
           setLecturaActual(res);
           setFallbackNotice(
@@ -224,10 +226,11 @@ export function App(): React.ReactElement {
 
       setFase('generando');
       try {
-        const prompt = buildMasterPrompt(pregunta, config.enfoque, cartasList);
-        const adapter = getLLMAdapter(config.proveedor);
-        const md = await adapter.generate(prompt, config.apiKey, config.modelo);
-        const res = buildLecturaObject(cartasList, md, config.proveedor);
+        const prompt = buildMasterPrompt(pregunta, config.enfoque, cartasList, config.voz);
+        const target = resolveByokTargetForVoice(config, loadApiKey);
+        const adapter = getLLMAdapter(target.provider);
+        const md = await adapter.generate(prompt, target.apiKey, target.model);
+        const res = buildLecturaObject(cartasList, md, target.provider);
         setLecturaActual(res);
         setIsSaved(false);
         setFase('resultado');
@@ -240,15 +243,7 @@ export function App(): React.ReactElement {
         setFase('resultado');
       }
     },
-    [
-      buildLecturaObject,
-      config.apiKey,
-      config.enfoque,
-      config.modelo,
-      config.motor,
-      config.proveedor,
-      pregunta,
-    ],
+    [buildLecturaObject, config, pregunta],
   );
 
   const handleReinterpretar = useCallback(
@@ -268,11 +263,12 @@ export function App(): React.ReactElement {
         const missingApiKey = nuevoConfig.motor === 'byok' && !nuevoConfig.apiKey.trim();
         if (missingApiKey && isCourtesyAvailable()) {
           try {
-            const prompt = buildMasterPrompt(pregunta, nuevoConfig.enfoque, cartas);
-            const { text, remaining } = await generateCourtesyReading(prompt);
+            const prompt = buildMasterPrompt(pregunta, nuevoConfig.enfoque, cartas, nuevoConfig.voz);
+            const { text, remaining } = await generateCourtesyReading(prompt, nuevoConfig.voz);
             const res = buildLecturaObject(cartas, text, 'courtesy', {
               enfoque: nuevoConfig.enfoque,
               tipoTirada: tipoActual,
+              voz: nuevoConfig.voz,
             });
             setLecturaActual(res);
             setFallbackNotice(
@@ -297,18 +293,21 @@ export function App(): React.ReactElement {
           const res = buildLecturaObject(cartas, md, 'local', {
             enfoque: nuevoConfig.enfoque,
             tipoTirada: tipoActual,
+            voz: nuevoConfig.voz,
           });
           setLecturaActual(res);
           setIsSaved(false);
           return;
         }
 
-        const prompt = buildMasterPrompt(pregunta, nuevoConfig.enfoque, cartas);
-        const adapter = getLLMAdapter(nuevoConfig.proveedor);
-        const md = await adapter.generate(prompt, nuevoConfig.apiKey, nuevoConfig.modelo);
-        const res = buildLecturaObject(cartas, md, nuevoConfig.proveedor, {
+        const prompt = buildMasterPrompt(pregunta, nuevoConfig.enfoque, cartas, nuevoConfig.voz);
+        const target = resolveByokTargetForVoice(nuevoConfig, loadApiKey);
+        const adapter = getLLMAdapter(target.provider);
+        const md = await adapter.generate(prompt, target.apiKey, target.model);
+        const res = buildLecturaObject(cartas, md, target.provider, {
           enfoque: nuevoConfig.enfoque,
           tipoTirada: tipoActual,
+          voz: nuevoConfig.voz,
         });
         setLecturaActual(res);
         setIsSaved(false);
@@ -369,6 +368,7 @@ export function App(): React.ReactElement {
       tipoMazo: 'mayores',
       tipoTirada: '1-carta',
       enfoque: 'mistico',
+      voz: 'sensato',
       permitirInvertidas: false,
     }));
     setPregunta('');

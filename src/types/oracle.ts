@@ -1,5 +1,7 @@
 export type EnfoqueOraculo = 'junguiano' | 'mistico';
 
+export type VozOraculo = 'sensato' | 'respetuoso';
+
 export type TipoMazo = 'mayores' | 'completa';
 
 export type PaloArcanoMenor = 'bastos' | 'copas' | 'espadas' | 'oros';
@@ -69,6 +71,7 @@ export interface LecturaResultado {
   fechaIso: string;
   pregunta: string;
   enfoque: EnfoqueOraculo;
+  voz?: VozOraculo;
   tipoTirada: TipoTirada;
   motorUsado: 'local' | 'courtesy' | ProveedorLLM;
   cartas: Array<{
@@ -87,6 +90,7 @@ export interface LecturaResultado {
 export interface ConfiguracionOraculo {
   motor: MotorLectura;
   enfoque: EnfoqueOraculo;
+  voz: VozOraculo;
   tipoMazo: TipoMazo;
   tipoTirada: TipoTirada;
   permitirInvertidas: boolean;

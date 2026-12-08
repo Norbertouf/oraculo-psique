@@ -1,3 +1,5 @@
+import type { VozOraculo } from '../../types/oracle';
+
 const COURTESY_STORAGE_KEY = 'oraculo_psique_courtesy_remaining';
 export const COURTESY_DEFAULT_LIMIT = 10;
 export const DEFAULT_COURTESY_WORKER_URL =
@@ -45,6 +47,7 @@ interface CourtesyResponse {
  */
 export async function generateCourtesyReading(
   prompt: string,
+  voice: VozOraculo = 'sensato',
 ): Promise<{ text: string; remaining: number }> {
   const endpoint = getCourtesyWorkerUrl();
   if (!endpoint) {
@@ -58,7 +61,7 @@ export async function generateCourtesyReading(
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify({ prompt, voice }),
       signal: controller.signal,
     });
 

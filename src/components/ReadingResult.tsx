@@ -19,6 +19,7 @@ import type {
   LecturaResultado,
   MotorLectura,
   ProveedorLLM,
+  VozOraculo,
 } from '../types/oracle';
 import { TarotCardSvg } from './TarotCardSvg';
 
@@ -368,6 +369,16 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                           : 'Tradición Mística'}
                       </strong>
                     </span>
+                    {lectura.voz && (
+                      <span>
+                        Temperamento:{' '}
+                        <strong className="text-parchment/90">
+                          {lectura.voz === 'respetuoso'
+                            ? 'Oráculo Respetuoso'
+                            : 'Oráculo Sensato'}
+                        </strong>
+                      </span>
+                    )}
                   </div>
                   <span>
                     {new Date(lectura.fechaIso).toLocaleString('es-ES', {
@@ -512,6 +523,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                         key={opt.id}
                         type="button"
                         disabled={isReinterpreting}
+                        aria-pressed={active}
                         onClick={() => setDraftConfig((prev) => ({ ...prev, enfoque: opt.id }))}
                         className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition ${
                           active
@@ -524,6 +536,52 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Temperamento compacto */}
+              <div>
+                <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-gold">
+                  Temperamento del Oráculo
+                </span>
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  {(
+                    [
+                      {
+                        id: 'sensato',
+                        label: '⚖️ Oráculo Sensato',
+                        sub: 'Directo y literal al Arcano',
+                      },
+                      {
+                        id: 'respetuoso',
+                        label: '🕊️ Oráculo Respetuoso',
+                        sub: 'Sereno y constructivo',
+                      },
+                    ] as Array<{ id: VozOraculo; label: string; sub: string }>
+                  ).map((opt) => {
+                    const active = draftConfig.voz === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={isReinterpreting}
+                        aria-pressed={active}
+                        onClick={() => setDraftConfig((prev) => ({ ...prev, voz: opt.id }))}
+                        className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition ${
+                          active
+                            ? 'border-gold bg-gold/15 text-gold-bright'
+                            : 'border-obsidianBorder bg-obsidian text-muted hover:border-gold/40 hover:text-parchment'
+                        } disabled:opacity-50`}
+                      >
+                        <div>{opt.label}</div>
+                        <div className="mt-0.5 text-[11px] opacity-80">{opt.sub}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+                  Ante una misma tirada, el Oráculo Sensato prioriza la crudeza literal de la carta
+                  y el Respetuoso el acompañamiento constructivo; sus veredictos pueden diferir.
+                </p>
               </div>
 
               {/* Desplegable discreto para Motor / Proveedor / Modelo / API Key */}

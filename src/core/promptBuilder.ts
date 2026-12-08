@@ -1,4 +1,4 @@
-import type { CartaExtraida, EnfoqueOraculo } from '../types/oracle';
+import type { CartaExtraida, EnfoqueOraculo, VozOraculo } from '../types/oracle';
 
 /**
  * Construye el Prompt Maestro unificado, priorizando la fidelidad simbólica
@@ -9,11 +9,17 @@ export function buildMasterPrompt(
   pregunta: string,
   enfoque: EnfoqueOraculo,
   cartas: readonly CartaExtraida[],
+  voz: VozOraculo = 'sensato',
 ): string {
   const enfoqueTexto =
     enfoque === 'junguiano'
       ? 'PSICOLOGÍA (Psicología Junguiana: Espejo Interno y Bloqueos)'
       : 'MÍSTICO (Tradición Mística: Pronóstico, Símbolos y Destino)';
+
+  const vozTexto =
+    voz === 'respetuoso'
+      ? 'ORÁCULO RESPETUOSO (Sereno y constructivo): mantén fidelidad absoluta al significado real de la carta, pero exprésalo con serenidad, tacto y acompañamiento constructivo, orientando hacia acciones útiles sin ocultar ni maquillar las dificultades.'
+      : 'ORÁCULO SENSATO (Directo y literal al Arcano): prioriza la crudeza literal del significado de la carta, yendo al grano sin suavizar aristas, sin rodeos ni adornos.';
 
   const cartasBloque = cartas
     .map((carta) => {
@@ -41,6 +47,7 @@ Debes adoptar estrictamente el enfoque solicitado por el usuario:
 
 Pregunta del usuario: "${pregunta.trim()}"
 Enfoque solicitado: ${enfoqueTexto}
+Temperamento del Oráculo: ${vozTexto}
 Cartas extraídas:
 ${cartasBloque}${notaDecision}
 

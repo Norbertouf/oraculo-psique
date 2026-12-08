@@ -26,8 +26,8 @@ export const LLM_MODELS_BY_PROVIDER: Record<ProveedorLLM, readonly ModelOption[]
     { id: 'claude-3-5-sonnet-latest', label: 'Claude 3.5 Sonnet (Avanzado)' },
   ],
   deepseek: [
-    { id: 'deepseek-chat', label: 'DeepSeek Chat V3 (Más barato)' },
-    { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner R1 (Razonamiento)' },
+    { id: 'deepseek-chat', label: 'DeepSeek Chat (Rápido / Más barato)' },
+    { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner (Razonamiento)' },
   ],
   mistral: [
     { id: 'mistral-small-latest', label: 'Mistral Small (Más barato)' },

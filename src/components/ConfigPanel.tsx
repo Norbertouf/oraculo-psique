@@ -11,6 +11,7 @@ import type {
   ProveedorLLM,
   TipoMazo,
   TipoTirada,
+  VozOraculo,
 } from '../types/oracle';
 
 const PROVIDER_META: Record<
@@ -200,10 +201,17 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
 
         {/* Selector de Enfoque */}
         <div className="sm:col-span-2">
-          <label className="mb-1.5 block text-xs font-mono uppercase tracking-wider text-gold">
+          <span
+            id="enfoque-label"
+            className="mb-1.5 block text-xs font-mono uppercase tracking-wider text-gold"
+          >
             Enfoque del Tarotista
-          </label>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          </span>
+          <div
+            role="group"
+            aria-labelledby="enfoque-label"
+            className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          >
             {(
               [
                 {
@@ -224,6 +232,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   key={opt.id}
                   type="button"
                   disabled={disabled}
+                  aria-pressed={active}
                   onClick={() => update('enfoque', opt.id)}
                   className={`rounded-xl border px-3.5 py-2.5 text-left transition ${
                     active
@@ -237,6 +246,59 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               );
             })}
           </div>
+        </div>
+
+        {/* Selector de Temperamento del Oráculo */}
+        <div className="sm:col-span-2">
+          <span
+            id="temperamento-label"
+            className="mb-1.5 block text-xs font-mono uppercase tracking-wider text-gold"
+          >
+            Temperamento del Oráculo
+          </span>
+          <div
+            role="group"
+            aria-labelledby="temperamento-label"
+            className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          >
+            {(
+              [
+                {
+                  id: 'sensato',
+                  label: '⚖️ Oráculo Sensato',
+                  desc: 'Directo y literal al Arcano',
+                },
+                {
+                  id: 'respetuoso',
+                  label: '🕊️ Oráculo Respetuoso',
+                  desc: 'Sereno y constructivo',
+                },
+              ] as Array<{ id: VozOraculo; label: string; desc: string }>
+            ).map((opt) => {
+              const active = config.voz === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={active}
+                  onClick={() => update('voz', opt.id)}
+                  className={`rounded-xl border px-3.5 py-2.5 text-left transition ${
+                    active
+                      ? 'border-gold bg-gold/15 text-gold-bright'
+                      : 'border-obsidianBorder bg-obsidian text-muted hover:border-gold/40 hover:text-parchment'
+                  } disabled:opacity-50`}
+                >
+                  <div className="text-sm font-semibold">{opt.label}</div>
+                  <div className="mt-0.5 text-xs opacity-80">{opt.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            Ante una misma tirada, el Oráculo Sensato prioriza la crudeza literal de la carta y el
+            Respetuoso el acompañamiento constructivo; sus veredictos pueden diferir.
+          </p>
         </div>
       </div>
 

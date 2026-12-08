@@ -1,12 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MAJOR_ARCANA } from '../../../core/deckData';
+import { buildMasterPrompt } from '../../../core/promptBuilder';
 import type { ProveedorLLM } from '../../../types/oracle';
-import { getLLMAdapter } from '../llmFactory';
+import { generateCourtesyReading } from '../courtesyAdapter';
+import { getLLMAdapter, resolveByokTargetForVoice } from '../llmFactory';
 import {
   detectProviderFromApiKey,
   getDefaultModelForProvider,
   LLM_MODELS_BY_PROVIDER,
 } from '../modelsCatalog';
 import { LLMError, LLM_TEMPERATURE } from '../types';
+// @ts-expect-error Worker ESM JS sin declaraciones TS
+import courtesyWorker, { resolveProviderForVoice } from '../../../../worker/cloudflare-worker.js';
 
 const originalFetch = globalThis.fetch;
 
@@ -213,5 +218,142 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
     expect(detectProviderFromApiKey('sk-1234567890', 'deepseek')).toBeNull();
     expect(detectProviderFromApiKey('clave-desconocida')).toBeNull();
     expect(detectProviderFromApiKey('   ')).toBeNull();
+  });
+
+  it('temperamentos del Oráculo: envía voice en cortesía, enruta BYOK con ambas claves y matiza el prompt', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ text: 'SÍ: Avanza.', remaining: 9 }),
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    await generateCourtesyReading('Prompt sensato', 'sensato');
+    expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual(
+      { prompt: 'Prompt sensato', voice: 'sensato' },
+    );
+
+    await generateCourtesyReading('Prompt respetuoso', 'respetuoso');
+    expect(JSON.parse((fetchMock.mock.calls[1] as [string, RequestInit])[1].body as string)).toEqual(
+      { prompt: 'Prompt respetuoso', voice: 'respetuoso' },
+    );
+
+    const bothKeys = (p: ProveedorLLM) =>
+      p === 'deepseek' ? 'sk-ds-key' : p === 'openai' ? 'sk-proj-oa-key' : '';
+
+    expect(
+      resolveByokTargetForVoice(
+        { proveedor: 'openai', apiKey: 'sk-proj-oa-key', modelo: 'gpt-4o-mini', voz: 'sensato' },
+        bothKeys,
+      ),
+    ).toEqual({
+      provider: 'deepseek',
+      apiKey: 'sk-ds-key',
+      model: 'deepseek-chat',
+    });
+
+    expect(
+      resolveByokTargetForVoice(
+        { proveedor: 'deepseek', apiKey: 'sk-ds-key', modelo: 'deepseek-chat', voz: 'respetuoso' },
+        bothKeys,
+      ),
+    ).toEqual({
+      provider: 'openai',
+      apiKey: 'sk-proj-oa-key',
+      model: 'gpt-4o-mini',
+    });
+
+    const onlyGemini = () => '';
+    expect(
+      resolveByokTargetForVoice(
+        { proveedor: 'gemini', apiKey: 'AIza-key', modelo: 'gemini-3.5-flash', voz: 'respetuoso' },
+        onlyGemini,
+      ),
+    ).toEqual({
+      provider: 'gemini',
+      apiKey: 'AIza-key',
+      model: 'gemini-3.5-flash',
+    });
+
+    const carta = [
+      {
+        arcano: MAJOR_ARCANA[0],
+        invertida: false,
+        posicion: 'Eje Central' as const,
+        revelada: true,
+      },
+    ];
+    const promptSensato = buildMasterPrompt('¿Debo cambiar?', 'junguiano', carta, 'sensato');
+    const promptRespetuoso = buildMasterPrompt('¿Debo cambiar?', 'junguiano', carta, 'respetuoso');
+    expect(promptSensato).toContain('ORÁCULO SENSATO');
+    expect(promptRespetuoso).toContain('ORÁCULO RESPETUOSO');
+  });
+
+  it('Cloudflare Worker enruta "sensato" a DeepSeek y "respetuoso" a OpenAI con fallback automático', async () => {
+    const bothEnv = { DEEPSEEK_API_KEY: 'sk-ds', OPENAI_API_KEY: 'sk-oa' };
+    const onlyOpenAIEnv = { OPENAI_API_KEY: 'sk-oa' };
+    const onlyDeepSeekEnv = { DEEPSEEK_API_KEY: 'sk-ds' };
+
+    expect(resolveProviderForVoice(undefined, bothEnv)).toMatchObject({
+      voice: 'sensato',
+      provider: 'deepseek',
+      endpoint: 'https://api.deepseek.com/chat/completions',
+      model: 'deepseek-chat',
+    });
+    expect(resolveProviderForVoice('sensato', bothEnv)).toMatchObject({
+      provider: 'deepseek',
+      model: 'deepseek-chat',
+    });
+    expect(resolveProviderForVoice('sensato', onlyOpenAIEnv)).toMatchObject({
+      provider: 'openai',
+      endpoint: 'https://api.openai.com/v1/chat/completions',
+      model: 'gpt-4o-mini',
+    });
+    expect(resolveProviderForVoice('respetuoso', bothEnv)).toMatchObject({
+      voice: 'respetuoso',
+      provider: 'openai',
+      endpoint: 'https://api.openai.com/v1/chat/completions',
+      model: 'gpt-4o-mini',
+    });
+    expect(resolveProviderForVoice('respetuoso', onlyDeepSeekEnv)).toMatchObject({
+      provider: 'deepseek',
+      endpoint: 'https://api.deepseek.com/chat/completions',
+      model: 'deepseek-chat',
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ choices: [{ message: { content: 'SÍ: Camino claro.' } }] }),
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const reqSensato = new Request('https://worker.test/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.1.1.1' },
+      body: JSON.stringify({ prompt: 'Prueba sensato', voice: 'sensato' }),
+    });
+    const resSensato = await courtesyWorker.fetch(reqSensato, bothEnv);
+    expect(resSensato.status).toBe(200);
+    expect((fetchMock.mock.calls[0] as [string])[0]).toBe(
+      'https://api.deepseek.com/chat/completions',
+    );
+    expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)).toMatchObject({
+      model: 'deepseek-chat',
+    });
+
+    const reqRespetuoso = new Request('https://worker.test/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '2.2.2.2' },
+      body: JSON.stringify({ prompt: 'Prueba respetuoso', voice: 'respetuoso' }),
+    });
+    const resRespetuoso = await courtesyWorker.fetch(reqRespetuoso, bothEnv);
+    expect(resRespetuoso.status).toBe(200);
+    expect((fetchMock.mock.calls[1] as [string])[0]).toBe(
+      'https://api.openai.com/v1/chat/completions',
+    );
+    expect(JSON.parse((fetchMock.mock.calls[1] as [string, RequestInit])[1].body as string)).toMatchObject({
+      model: 'gpt-4o-mini',
+    });
   });
 });

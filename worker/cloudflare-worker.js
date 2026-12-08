@@ -1,14 +1,20 @@
 /**
  * Cloudflare Worker — Puente de Cortesía para Oráculo de la Psique (Noruf_Labs)
  *
- * Proxy ligero y seguro que mantiene OPENAI_API_KEY en el servidor (Cloudflare Secrets),
- * aplica un límite de 10 lecturas por visitante y usa gpt-4o-mini.
+ * Proxy ligero y seguro que mantiene las API Keys en el servidor (Cloudflare Secrets)
+ * y aplica un límite de 10 lecturas por visitante.
+ *
+ * Enrutamiento según el temperamento (`voice` en el JSON de entrada, por defecto `"sensato"`):
+ * - `"sensato"`: usa DeepSeek (`deepseek-chat`) si existe `DEEPSEEK_API_KEY`; si falta, cae a OpenAI (`gpt-4o-mini`).
+ * - `"respetuoso"`: usa OpenAI (`gpt-4o-mini`) si existe `OPENAI_API_KEY`; si falta, cae a DeepSeek (`deepseek-chat`).
  *
  * Variables de entorno en Cloudflare:
- * - OPENAI_API_KEY (Secret, obligatoria)
- * - OPENAI_MODEL   (Opcional, por defecto: 'gpt-4o-mini')
- * - ALLOWED_ORIGIN (Opcional, por defecto: 'https://norbertouf.github.io')
- * - COURTESY_KV    (KV Namespace opcional para contador persistente entre nodos)
+ * - DEEPSEEK_API_KEY (Secret, usada para "sensato" y respaldo de "respetuoso")
+ * - DEEPSEEK_MODEL   (Opcional, por defecto: 'deepseek-chat')
+ * - OPENAI_API_KEY   (Secret, usada para "respetuoso" y respaldo de "sensato")
+ * - OPENAI_MODEL     (Opcional, por defecto: 'gpt-4o-mini')
+ * - ALLOWED_ORIGIN   (Opcional, por defecto: 'https://norbertouf.github.io')
+ * - COURTESY_KV      (KV Namespace opcional para contador persistente entre nodos)
  */
 
 const MAX_READINGS_PER_VISITOR = 10;
@@ -40,6 +46,38 @@ async function setVisitorCount(env, key, count) {
   FALLBACK_COUNTERS.set(key, count);
 }
 
+export function resolveProviderForVoice(rawVoice, env) {
+  const voice = rawVoice === 'respetuoso' ? 'respetuoso' : 'sensato';
+  const hasDeepSeek = Boolean(env?.DEEPSEEK_API_KEY);
+  const hasOpenAI = Boolean(env?.OPENAI_API_KEY);
+
+  if (!hasDeepSeek && !hasOpenAI) {
+    return null;
+  }
+
+  const useDeepSeek = voice === 'sensato' ? hasDeepSeek : !hasOpenAI;
+
+  if (useDeepSeek) {
+    return {
+      voice,
+      provider: 'deepseek',
+      providerLabel: 'DeepSeek',
+      endpoint: 'https://api.deepseek.com/chat/completions',
+      model: env.DEEPSEEK_MODEL || 'deepseek-chat',
+      apiKey: env.DEEPSEEK_API_KEY,
+    };
+  }
+
+  return {
+    voice,
+    provider: 'openai',
+    providerLabel: 'OpenAI',
+    endpoint: 'https://api.openai.com/v1/chat/completions',
+    model: env.OPENAI_MODEL || 'gpt-4o-mini',
+    apiKey: env.OPENAI_API_KEY,
+  };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -60,13 +98,6 @@ export default {
       });
     }
 
-    if (!env.OPENAI_API_KEY) {
-      return new Response(JSON.stringify({ error: 'Falta configurar OPENAI_API_KEY en el Worker.' }), {
-        status: 500,
-        headers,
-      });
-    }
-
     let body;
     try {
       body = await request.json();
@@ -75,6 +106,19 @@ export default {
         status: 400,
         headers,
       });
+    }
+
+    const target = resolveProviderForVoice(body?.voice, env);
+    if (!target) {
+      return new Response(
+        JSON.stringify({
+          error: 'Falta configurar DEEPSEEK_API_KEY u OPENAI_API_KEY en el Worker.',
+        }),
+        {
+          status: 500,
+          headers,
+        },
+      );
     }
 
     const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
@@ -99,12 +143,13 @@ export default {
       );
     }
 
-    const model = env.OPENAI_MODEL || 'gpt-4o-mini';
-    const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+    const { providerLabel, endpoint, model, apiKey } = target;
+
+    const llmRes = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${env.OPENAI_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model,
@@ -114,18 +159,18 @@ export default {
       }),
     });
 
-    if (!openaiRes.ok) {
-      const detail = await openaiRes.text().catch(() => '');
+    if (!llmRes.ok) {
+      const detail = await llmRes.text().catch(() => '');
       return new Response(
         JSON.stringify({
-          error: `Error del proveedor OpenAI (HTTP ${openaiRes.status}).`,
+          error: `Error del proveedor ${providerLabel} (HTTP ${llmRes.status}).`,
           detail: detail.slice(0, 300),
         }),
-        { status: openaiRes.status, headers },
+        { status: llmRes.status, headers },
       );
     }
 
-    const data = await openaiRes.json();
+    const data = await llmRes.json();
     const text = data?.choices?.[0]?.message?.content?.trim();
     if (!text) {
       return new Response(JSON.stringify({ error: 'Respuesta vacía del modelo.' }), {
