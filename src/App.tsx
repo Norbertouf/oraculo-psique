@@ -101,7 +101,7 @@ export function App(): React.ReactElement {
     return {
       motor: 'byok',
       enfoque: 'mistico',
-      voz: 'sensato',
+      voz: 'directo',
       tipoMazo: 'mayores',
       tipoTirada: '1-carta',
       permitirInvertidas: false,
@@ -368,7 +368,7 @@ export function App(): React.ReactElement {
       tipoMazo: 'mayores',
       tipoTirada: '1-carta',
       enfoque: 'mistico',
-      voz: 'sensato',
+      voz: 'directo',
       permitirInvertidas: false,
     }));
     setPregunta('');

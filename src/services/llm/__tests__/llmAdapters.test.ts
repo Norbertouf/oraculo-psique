@@ -228,14 +228,14 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
     });
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-    await generateCourtesyReading('Prompt sensato', 'sensato');
+    await generateCourtesyReading('Prompt directo', 'directo');
     expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual(
-      { prompt: 'Prompt sensato', voice: 'sensato' },
+      { prompt: 'Prompt directo', voice: 'directo' },
     );
 
-    await generateCourtesyReading('Prompt respetuoso', 'respetuoso');
+    await generateCourtesyReading('Prompt reflexivo', 'reflexivo');
     expect(JSON.parse((fetchMock.mock.calls[1] as [string, RequestInit])[1].body as string)).toEqual(
-      { prompt: 'Prompt respetuoso', voice: 'respetuoso' },
+      { prompt: 'Prompt reflexivo', voice: 'reflexivo' },
     );
 
     const bothKeys = (p: ProveedorLLM) =>
@@ -243,7 +243,7 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
 
     expect(
       resolveByokTargetForVoice(
-        { proveedor: 'openai', apiKey: 'sk-proj-oa-key', modelo: 'gpt-4o-mini', voz: 'sensato' },
+        { proveedor: 'openai', apiKey: 'sk-proj-oa-key', modelo: 'gpt-4o-mini', voz: 'directo' },
         bothKeys,
       ),
     ).toEqual({
@@ -254,7 +254,7 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
 
     expect(
       resolveByokTargetForVoice(
-        { proveedor: 'deepseek', apiKey: 'sk-ds-key', modelo: 'deepseek-chat', voz: 'respetuoso' },
+        { proveedor: 'deepseek', apiKey: 'sk-ds-key', modelo: 'deepseek-chat', voz: 'reflexivo' },
         bothKeys,
       ),
     ).toEqual({
@@ -266,7 +266,7 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
     const onlyGemini = () => '';
     expect(
       resolveByokTargetForVoice(
-        { proveedor: 'gemini', apiKey: 'AIza-key', modelo: 'gemini-3.5-flash', voz: 'respetuoso' },
+        { proveedor: 'gemini', apiKey: 'AIza-key', modelo: 'gemini-3.5-flash', voz: 'reflexivo' },
         onlyGemini,
       ),
     ).toEqual({
@@ -283,39 +283,39 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
         revelada: true,
       },
     ];
-    const promptSensato = buildMasterPrompt('¿Debo cambiar?', 'junguiano', carta, 'sensato');
-    const promptRespetuoso = buildMasterPrompt('¿Debo cambiar?', 'junguiano', carta, 'respetuoso');
-    expect(promptSensato).toContain('ORÁCULO SENSATO');
-    expect(promptRespetuoso).toContain('ORÁCULO RESPETUOSO');
+    const promptDirecto = buildMasterPrompt('¿Debo cambiar?', 'junguiano', carta, 'directo');
+    const promptReflexivo = buildMasterPrompt('¿Debo cambiar?', 'junguiano', carta, 'reflexivo');
+    expect(promptDirecto).toContain('ORÁCULO DIRECTO');
+    expect(promptReflexivo).toContain('ORÁCULO REFLEXIVO');
   });
 
-  it('Cloudflare Worker enruta "sensato" a DeepSeek y "respetuoso" a OpenAI con fallback automático', async () => {
+  it('Cloudflare Worker enruta "directo" a DeepSeek y "reflexivo" a OpenAI con fallback automático', async () => {
     const bothEnv = { DEEPSEEK_API_KEY: 'sk-ds', OPENAI_API_KEY: 'sk-oa' };
     const onlyOpenAIEnv = { OPENAI_API_KEY: 'sk-oa' };
     const onlyDeepSeekEnv = { DEEPSEEK_API_KEY: 'sk-ds' };
 
     expect(resolveProviderForVoice(undefined, bothEnv)).toMatchObject({
-      voice: 'sensato',
+      voice: 'directo',
       provider: 'deepseek',
       endpoint: 'https://api.deepseek.com/chat/completions',
       model: 'deepseek-chat',
     });
-    expect(resolveProviderForVoice('sensato', bothEnv)).toMatchObject({
+    expect(resolveProviderForVoice('directo', bothEnv)).toMatchObject({
       provider: 'deepseek',
       model: 'deepseek-chat',
     });
-    expect(resolveProviderForVoice('sensato', onlyOpenAIEnv)).toMatchObject({
+    expect(resolveProviderForVoice('directo', onlyOpenAIEnv)).toMatchObject({
       provider: 'openai',
       endpoint: 'https://api.openai.com/v1/chat/completions',
       model: 'gpt-4o-mini',
     });
-    expect(resolveProviderForVoice('respetuoso', bothEnv)).toMatchObject({
-      voice: 'respetuoso',
+    expect(resolveProviderForVoice('reflexivo', bothEnv)).toMatchObject({
+      voice: 'reflexivo',
       provider: 'openai',
       endpoint: 'https://api.openai.com/v1/chat/completions',
       model: 'gpt-4o-mini',
     });
-    expect(resolveProviderForVoice('respetuoso', onlyDeepSeekEnv)).toMatchObject({
+    expect(resolveProviderForVoice('reflexivo', onlyDeepSeekEnv)).toMatchObject({
       provider: 'deepseek',
       endpoint: 'https://api.deepseek.com/chat/completions',
       model: 'deepseek-chat',
@@ -328,13 +328,13 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
     });
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-    const reqSensato = new Request('https://worker.test/', {
+    const reqDirecto = new Request('https://worker.test/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.1.1.1' },
-      body: JSON.stringify({ prompt: 'Prueba sensato', voice: 'sensato' }),
+      body: JSON.stringify({ prompt: 'Prueba directo', voice: 'directo' }),
     });
-    const resSensato = await courtesyWorker.fetch(reqSensato, bothEnv);
-    expect(resSensato.status).toBe(200);
+    const resDirecto = await courtesyWorker.fetch(reqDirecto, bothEnv);
+    expect(resDirecto.status).toBe(200);
     expect((fetchMock.mock.calls[0] as [string])[0]).toBe(
       'https://api.deepseek.com/chat/completions',
     );
@@ -342,13 +342,13 @@ describe('Adaptadores LLM BYOK, catálogo de modelos y llmFactory', () => {
       model: 'deepseek-chat',
     });
 
-    const reqRespetuoso = new Request('https://worker.test/', {
+    const reqReflexivo = new Request('https://worker.test/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '2.2.2.2' },
-      body: JSON.stringify({ prompt: 'Prueba respetuoso', voice: 'respetuoso' }),
+      body: JSON.stringify({ prompt: 'Prueba reflexivo', voice: 'reflexivo' }),
     });
-    const resRespetuoso = await courtesyWorker.fetch(reqRespetuoso, bothEnv);
-    expect(resRespetuoso.status).toBe(200);
+    const resReflexivo = await courtesyWorker.fetch(reqReflexivo, bothEnv);
+    expect(resReflexivo.status).toBe(200);
     expect((fetchMock.mock.calls[1] as [string])[0]).toBe(
       'https://api.openai.com/v1/chat/completions',
     );

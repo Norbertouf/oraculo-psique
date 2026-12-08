@@ -373,9 +373,9 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                       <span>
                         Temperamento:{' '}
                         <strong className="text-parchment/90">
-                          {lectura.voz === 'respetuoso'
-                            ? 'Oráculo Respetuoso'
-                            : 'Oráculo Sensato'}
+                          {lectura.voz === 'reflexivo'
+                            ? 'Oráculo Reflexivo'
+                            : 'Oráculo Directo'}
                         </strong>
                       </span>
                     )}
@@ -547,14 +547,14 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                   {(
                     [
                       {
-                        id: 'sensato',
-                        label: '⚖️ Oráculo Sensato',
-                        sub: 'Directo y literal al Arcano',
+                        id: 'directo',
+                        label: '⚖️ Oráculo Directo',
+                        sub: 'Al grano y literal al Arcano',
                       },
                       {
-                        id: 'respetuoso',
-                        label: '🕊️ Oráculo Respetuoso',
-                        sub: 'Sereno y constructivo',
+                        id: 'reflexivo',
+                        label: '🕊️ Oráculo Reflexivo',
+                        sub: 'Sereno y centrado en el aprendizaje',
                       },
                     ] as Array<{ id: VozOraculo; label: string; sub: string }>
                   ).map((opt) => {
@@ -579,8 +579,8 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                   })}
                 </div>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
-                  Ante una misma tirada, el Oráculo Sensato prioriza la crudeza literal de la carta
-                  y el Respetuoso el acompañamiento constructivo; sus veredictos pueden diferir.
+                  Ante una misma tirada, el Oráculo Directo prioriza la literalidad del símbolo y el
+                  Reflexivo su lectura constructiva; sus veredictos pueden diferir.
                 </p>
               </div>
 

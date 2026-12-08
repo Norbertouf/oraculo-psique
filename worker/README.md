@@ -10,8 +10,8 @@ Este Worker opcional permite ofrecer **10 lecturas gratuitas con IA (`deepseek-c
 
 2. **Añade tus claves como Secrets:**
    - En el panel del Worker ve a **Settings → Variables and Secrets → Add**.
-   - **Oráculo Sensato (`voice: "sensato"`, por defecto):** crea el Secret `DEEPSEEK_API_KEY` (usa `deepseek-chat`; si falta, cae automáticamente a OpenAI).
-   - **Oráculo Respetuoso (`voice: "respetuoso"`):** crea el Secret `OPENAI_API_KEY` (usa `gpt-4o-mini`; si falta, cae automáticamente a DeepSeek).
+   - **Oráculo Directo (`voice: "directo"`, por defecto):** crea el Secret `DEEPSEEK_API_KEY` (usa `deepseek-chat`; si falta, cae automáticamente a OpenAI).
+   - **Oráculo Reflexivo (`voice: "reflexivo"`):** crea el Secret `OPENAI_API_KEY` (usa `gpt-4o-mini`; si falta, cae automáticamente a DeepSeek).
    - *(Opcional)* Puedes sobreescribir los modelos con `DEEPSEEK_MODEL` / `OPENAI_MODEL` y añadir `ALLOWED_ORIGIN` con valor `https://norbertouf.github.io` para restringir el origen.
 
 3. ***(Opcional recomendado)* Persistencia del contador entre nodos:**

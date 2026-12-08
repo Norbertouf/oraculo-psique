@@ -30,7 +30,7 @@ export interface ResolvedByokTarget {
 /**
  * Resuelve el proveedor/modelo BYOK según el temperamento elegido:
  * si el usuario dispone de claves tanto de DeepSeek como de OpenAI, selecciona
- * automáticamente DeepSeek para "sensato" y OpenAI para "respetuoso".
+ * automáticamente DeepSeek para "directo" y OpenAI para "reflexivo".
  * En caso contrario, respeta el proveedor configurado por el usuario.
  */
 export function resolveByokTargetForVoice(
@@ -49,7 +49,7 @@ export function resolveByokTargetForVoice(
   ).trim();
 
   if (deepseekKey && openaiKey) {
-    if (config.voz === 'sensato') {
+    if (config.voz === 'directo') {
       return {
         provider: 'deepseek',
         apiKey: deepseekKey,

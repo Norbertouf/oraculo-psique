@@ -4,14 +4,14 @@
  * Proxy ligero y seguro que mantiene las API Keys en el servidor (Cloudflare Secrets)
  * y aplica un límite de 10 lecturas por visitante.
  *
- * Enrutamiento según el temperamento (`voice` en el JSON de entrada, por defecto `"sensato"`):
- * - `"sensato"`: usa DeepSeek (`deepseek-chat`) si existe `DEEPSEEK_API_KEY`; si falta, cae a OpenAI (`gpt-4o-mini`).
- * - `"respetuoso"`: usa OpenAI (`gpt-4o-mini`) si existe `OPENAI_API_KEY`; si falta, cae a DeepSeek (`deepseek-chat`).
+ * Enrutamiento según el temperamento (`voice` en el JSON de entrada, por defecto `"directo"`):
+ * - `"directo"`: usa DeepSeek (`deepseek-chat`) si existe `DEEPSEEK_API_KEY`; si falta, cae a OpenAI (`gpt-4o-mini`).
+ * - `"reflexivo"`: usa OpenAI (`gpt-4o-mini`) si existe `OPENAI_API_KEY`; si falta, cae a DeepSeek (`deepseek-chat`).
  *
  * Variables de entorno en Cloudflare:
- * - DEEPSEEK_API_KEY (Secret, usada para "sensato" y respaldo de "respetuoso")
+ * - DEEPSEEK_API_KEY (Secret, usada para "directo" y respaldo de "reflexivo")
  * - DEEPSEEK_MODEL   (Opcional, por defecto: 'deepseek-chat')
- * - OPENAI_API_KEY   (Secret, usada para "respetuoso" y respaldo de "sensato")
+ * - OPENAI_API_KEY   (Secret, usada para "reflexivo" y respaldo de "directo")
  * - OPENAI_MODEL     (Opcional, por defecto: 'gpt-4o-mini')
  * - ALLOWED_ORIGIN   (Opcional, por defecto: 'https://norbertouf.github.io')
  * - COURTESY_KV      (KV Namespace opcional para contador persistente entre nodos)
@@ -47,7 +47,7 @@ async function setVisitorCount(env, key, count) {
 }
 
 export function resolveProviderForVoice(rawVoice, env) {
-  const voice = rawVoice === 'respetuoso' ? 'respetuoso' : 'sensato';
+  const voice = rawVoice === 'reflexivo' ? 'reflexivo' : 'directo';
   const hasDeepSeek = Boolean(env?.DEEPSEEK_API_KEY);
   const hasOpenAI = Boolean(env?.OPENAI_API_KEY);
 
@@ -55,7 +55,7 @@ export function resolveProviderForVoice(rawVoice, env) {
     return null;
   }
 
-  const useDeepSeek = voice === 'sensato' ? hasDeepSeek : !hasOpenAI;
+  const useDeepSeek = voice === 'directo' ? hasDeepSeek : !hasOpenAI;
 
   if (useDeepSeek) {
     return {

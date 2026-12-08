@@ -47,7 +47,7 @@ interface CourtesyResponse {
  */
 export async function generateCourtesyReading(
   prompt: string,
-  voice: VozOraculo = 'sensato',
+  voice: VozOraculo = 'directo',
 ): Promise<{ text: string; remaining: number }> {
   const endpoint = getCourtesyWorkerUrl();
   if (!endpoint) {

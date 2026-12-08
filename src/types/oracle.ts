@@ -1,6 +1,6 @@
 export type EnfoqueOraculo = 'junguiano' | 'mistico';
 
-export type VozOraculo = 'sensato' | 'respetuoso';
+export type VozOraculo = 'directo' | 'reflexivo';
 
 export type TipoMazo = 'mayores' | 'completa';
 

@@ -9,7 +9,7 @@ export function buildMasterPrompt(
   pregunta: string,
   enfoque: EnfoqueOraculo,
   cartas: readonly CartaExtraida[],
-  voz: VozOraculo = 'sensato',
+  voz: VozOraculo = 'directo',
 ): string {
   const enfoqueTexto =
     enfoque === 'junguiano'
@@ -17,9 +17,9 @@ export function buildMasterPrompt(
       : 'MÍSTICO (Tradición Mística: Pronóstico, Símbolos y Destino)';
 
   const vozTexto =
-    voz === 'respetuoso'
-      ? 'ORÁCULO RESPETUOSO (Sereno y constructivo): mantén fidelidad absoluta al significado real de la carta, pero exprésalo con serenidad, tacto y acompañamiento constructivo, orientando hacia acciones útiles sin ocultar ni maquillar las dificultades.'
-      : 'ORÁCULO SENSATO (Directo y literal al Arcano): prioriza la crudeza literal del significado de la carta, yendo al grano sin suavizar aristas, sin rodeos ni adornos.';
+    voz === 'reflexivo'
+      ? 'ORÁCULO REFLEXIVO (Sereno y centrado en el aprendizaje): mantén fidelidad absoluta al significado real de la carta, pero exprésalo con serenidad, tacto y lectura constructiva centrada en el aprendizaje, sin ocultar ni maquillar las dificultades.'
+      : 'ORÁCULO DIRECTO (Al grano y literal al Arcano): prioriza la literalidad del símbolo y del significado de la carta, yendo al grano sin suavizar aristas, sin rodeos ni adornos.';
 
   const cartasBloque = cartas
     .map((carta) => {

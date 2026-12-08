@@ -264,14 +264,14 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             {(
               [
                 {
-                  id: 'sensato',
-                  label: '⚖️ Oráculo Sensato',
-                  desc: 'Directo y literal al Arcano',
+                  id: 'directo',
+                  label: '⚖️ Oráculo Directo',
+                  desc: 'Al grano y literal al Arcano',
                 },
                 {
-                  id: 'respetuoso',
-                  label: '🕊️ Oráculo Respetuoso',
-                  desc: 'Sereno y constructivo',
+                  id: 'reflexivo',
+                  label: '🕊️ Oráculo Reflexivo',
+                  desc: 'Sereno y centrado en el aprendizaje',
                 },
               ] as Array<{ id: VozOraculo; label: string; desc: string }>
             ).map((opt) => {
@@ -296,8 +296,8 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             })}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted">
-            Ante una misma tirada, el Oráculo Sensato prioriza la crudeza literal de la carta y el
-            Respetuoso el acompañamiento constructivo; sus veredictos pueden diferir.
+            Ante una misma tirada, el Oráculo Directo prioriza la literalidad del símbolo y el
+            Reflexivo su lectura constructiva; sus veredictos pueden diferir.
           </p>
         </div>
       </div>
