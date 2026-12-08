@@ -62,14 +62,6 @@ interface ReadingResultProps {
   onFallbackLocal: () => void;
 }
 
-function isAdminQueryActive(): boolean {
-  try {
-    return new URLSearchParams(window.location.search).get('admin') === '1';
-  } catch {
-    return false;
-  }
-}
-
 export const ReadingResult: React.FC<ReadingResultProps> = ({
   lectura,
   cartas,
@@ -90,7 +82,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   const [showFullReading, setShowFullReading] = useState(false);
   const [isExportingCard, setIsExportingCard] = useState(false);
   const [isBarOpen, setIsBarOpen] = useState(false);
-  const [showReintAdvanced, setShowReintAdvanced] = useState<boolean>(() => isAdminQueryActive());
+  const [showReintAdvanced, setShowReintAdvanced] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [draftConfig, setDraftConfig] = useState<ConfiguracionOraculo>(config);
   const [autoDetectedNotice, setAutoDetectedNotice] = useState<string | null>(null);
@@ -101,6 +93,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
 
   useEffect(() => {
     setShowFullReading(false);
+    setShowReintAdvanced(false);
   }, [lectura?.id, lectura?.fechaIso]);
 
   if (!lectura && !apiError) return null;

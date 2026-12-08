@@ -67,14 +67,6 @@ interface ConfigPanelProps {
   resetKey?: number;
 }
 
-function isAdminQueryActive(): boolean {
-  try {
-    return new URLSearchParams(window.location.search).get('admin') === '1';
-  } catch {
-    return false;
-  }
-}
-
 export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   config,
   onChange,
@@ -83,11 +75,12 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   resetKey = 0,
 }) => {
   const [showKey, setShowKey] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState<boolean>(() => isAdminQueryActive());
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [autoDetectedNotice, setAutoDetectedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     setShowKey(false);
+    setShowAdvanced(false);
   }, [resetKey]);
 
   const update = <K extends keyof ConfiguracionOraculo>(
@@ -320,7 +313,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
         />
       </div>
 
-      {/* Sala de máquinas oculta bajo Configuración avanzada (autoabierta solo con ?admin=1) */}
+      {/* Sala de máquinas siempre plegada por defecto hasta clic manual del usuario */}
       <div className="mt-3.5 border-t border-obsidianBorder/70 pt-3">
         <button
           type="button"
