@@ -60,6 +60,7 @@ interface ReadingResultProps {
   onDownloadMarkdown: () => void;
   onNewReading: () => void;
   onFallbackLocal: () => void;
+  advancedUnlocked?: boolean;
 }
 
 export const ReadingResult: React.FC<ReadingResultProps> = ({
@@ -78,11 +79,12 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   onDownloadMarkdown,
   onNewReading,
   onFallbackLocal,
+  advancedUnlocked = false,
 }) => {
   const [showFullReading, setShowFullReading] = useState(false);
   const [isExportingCard, setIsExportingCard] = useState(false);
   const [isBarOpen, setIsBarOpen] = useState(false);
-  const [showReintAdvanced, setShowReintAdvanced] = useState(false);
+  const [showReintAdvanced, setShowReintAdvanced] = useState(advancedUnlocked);
   const [showKey, setShowKey] = useState(false);
   const [draftConfig, setDraftConfig] = useState<ConfiguracionOraculo>(config);
   const [autoDetectedNotice, setAutoDetectedNotice] = useState<string | null>(null);
@@ -93,8 +95,11 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
 
   useEffect(() => {
     setShowFullReading(false);
-    setShowReintAdvanced(false);
   }, [lectura?.id, lectura?.fechaIso]);
+
+  useEffect(() => {
+    setShowReintAdvanced(advancedUnlocked);
+  }, [advancedUnlocked]);
 
   if (!lectura && !apiError) return null;
 
@@ -577,19 +582,20 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                 </p>
               </div>
 
-              {/* Desplegable discreto para Motor / Proveedor / Modelo / API Key */}
-              <div className="border-t border-obsidianBorder/60 pt-2.5">
-                <button
-                  type="button"
-                  onClick={() => setShowReintAdvanced((prev) => !prev)}
-                  aria-expanded={showReintAdvanced}
-                  className="flex w-full items-center justify-between text-left text-[11px] font-medium text-muted transition hover:text-gold-bright"
-                >
-                  <span>⚙️ Opciones avanzadas de motor e IA</span>
-                  <span className="font-mono">{showReintAdvanced ? '▴' : '▾'}</span>
-                </button>
+              {/* Desplegable discreto para Motor / Proveedor / Modelo / API Key (solo si está desbloqueado) */}
+              {advancedUnlocked && (
+                <div className="border-t border-obsidianBorder/60 pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowReintAdvanced((prev) => !prev)}
+                    aria-expanded={showReintAdvanced}
+                    className="flex w-full items-center justify-between text-left text-[11px] font-medium text-muted transition hover:text-gold-bright"
+                  >
+                    <span>⚙️ Opciones avanzadas de motor e IA</span>
+                    <span className="font-mono">{showReintAdvanced ? '▴' : '▾'}</span>
+                  </button>
 
-                {showReintAdvanced && (
+                  {showReintAdvanced && (
                   <div className="mt-3 space-y-3">
                     <div>
                       <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-gold">
@@ -725,7 +731,8 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
                     )}
                   </div>
                 )}
-              </div>
+                </div>
+              )}
 
               <div className="flex items-center justify-end">
                 <button

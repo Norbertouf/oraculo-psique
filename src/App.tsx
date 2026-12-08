@@ -20,9 +20,11 @@ import {
   deleteJournalEntry,
   getRememberKeyFlag,
   loadApiKey,
+  loadByokUnlocked,
   loadJournal,
   loadLastProvider,
   saveApiKey,
+  saveByokUnlocked,
   saveJournalEntry,
   saveLastProvider,
 } from './services/storageService';
@@ -128,6 +130,12 @@ export function App(): React.ReactElement {
   const [isJournalOpen, setIsJournalOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isOracleGuideOpen, setIsOracleGuideOpen] = useState(false);
+  const [advancedUnlocked, setAdvancedUnlocked] = useState<boolean>(() => loadByokUnlocked());
+
+  const handleUnlockAdvanced = useCallback(() => {
+    saveByokUnlocked(true);
+    setAdvancedUnlocked(true);
+  }, []);
 
   const handleConfigChange = useCallback((next: ConfiguracionOraculo) => {
     setConfig((prev) => {
@@ -432,6 +440,7 @@ export function App(): React.ReactElement {
         onOpenJournal={() => setIsJournalOpen(true)}
         onClearJournal={handleClearAllHistory}
         onOpenOracleGuide={() => setIsOracleGuideOpen(true)}
+        onUnlockAdvanced={handleUnlockAdvanced}
       />
 
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6 sm:py-8">
@@ -442,6 +451,7 @@ export function App(): React.ReactElement {
             onOpenGuide={() => setIsGuideOpen(true)}
             disabled={fase === 'revelando' || fase === 'generando'}
             resetKey={newReadingSeq}
+            advancedUnlocked={advancedUnlocked}
           />
         )}
 
@@ -486,6 +496,7 @@ export function App(): React.ReactElement {
             onFallbackLocal={() => {
               void ejecutarLectura(cartas, true);
             }}
+            advancedUnlocked={advancedUnlocked}
           />
         )}
 

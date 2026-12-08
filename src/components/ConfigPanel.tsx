@@ -65,6 +65,7 @@ interface ConfigPanelProps {
   onOpenGuide: () => void;
   disabled?: boolean;
   resetKey?: number;
+  advancedUnlocked?: boolean;
 }
 
 export const ConfigPanel: React.FC<ConfigPanelProps> = ({
@@ -73,15 +74,23 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   onOpenGuide,
   disabled = false,
   resetKey = 0,
+  advancedUnlocked = false,
 }) => {
   const [showKey, setShowKey] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(advancedUnlocked);
   const [autoDetectedNotice, setAutoDetectedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     setShowKey(false);
-    setShowAdvanced(false);
   }, [resetKey]);
+
+  useEffect(() => {
+    if (advancedUnlocked) {
+      setShowAdvanced(true);
+    } else {
+      setShowAdvanced(false);
+    }
+  }, [advancedUnlocked]);
 
   const update = <K extends keyof ConfiguracionOraculo>(
     key: K,
@@ -313,19 +322,20 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
         />
       </div>
 
-      {/* Sala de máquinas siempre plegada por defecto hasta clic manual del usuario */}
-      <div className="mt-3.5 border-t border-obsidianBorder/70 pt-3">
-        <button
-          type="button"
-          onClick={() => setShowAdvanced((prev) => !prev)}
-          aria-expanded={showAdvanced}
-          className="flex w-full items-center justify-between text-left text-xs font-medium text-muted transition hover:text-gold-bright"
-        >
-          <span>⚙️ Configuración avanzada</span>
-          <span className="font-mono text-[11px]">{showAdvanced ? '▴' : '▾'}</span>
-        </button>
+      {/* Sala de máquinas oculta para visitantes; desbloqueable con 5 toques en Noruf_Labs */}
+      {advancedUnlocked && (
+        <div className="mt-3.5 border-t border-obsidianBorder/70 pt-3">
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((prev) => !prev)}
+            aria-expanded={showAdvanced}
+            className="flex w-full items-center justify-between text-left text-xs font-medium text-muted transition hover:text-gold-bright"
+          >
+            <span>⚙️ Configuración avanzada</span>
+            <span className="font-mono text-[11px]">{showAdvanced ? '▴' : '▾'}</span>
+          </button>
 
-        {showAdvanced && (
+          {showAdvanced && (
           <div className="mt-3.5 space-y-4">
             {/* Selector de Motor */}
             <div>
@@ -466,7 +476,8 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             )}
           </div>
         )}
-      </div>
+        </div>
+      )}
     </section>
   );
 };

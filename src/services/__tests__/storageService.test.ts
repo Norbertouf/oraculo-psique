@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { LecturaResultado } from '../../types/oracle';
-import { clearAllUserHistory, loadJournal, saveJournalEntry } from '../storageService';
+import {
+  clearAllUserHistory,
+  loadByokUnlocked,
+  loadJournal,
+  saveByokUnlocked,
+  saveJournalEntry,
+} from '../storageService';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -89,5 +95,15 @@ describe('storageService (privacidad y borrado total de historial)', () => {
     expect(loadJournal()).toEqual([]);
     expect(sessionStorage.getItem('oraculo_psique_key_openai')).toBeNull();
     expect(sessionStorage.getItem('unrelated_key')).toBe('keep-me');
+  });
+
+  it('el panel BYOK arranca bloqueado por defecto y persiste desbloqueado solo en sessionStorage', () => {
+    expect(loadByokUnlocked()).toBe(false);
+    saveByokUnlocked(true);
+    expect(loadByokUnlocked()).toBe(true);
+    expect(sessionStorage.getItem('oraculo_psique_byok_unlocked')).toBe('true');
+
+    clearAllUserHistory();
+    expect(loadByokUnlocked()).toBe(false);
   });
 });

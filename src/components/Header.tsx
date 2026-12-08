@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface HeaderProps {
   journalCount: number;
@@ -6,7 +6,11 @@ interface HeaderProps {
   onOpenJournal: () => void;
   onClearJournal?: () => void;
   onOpenOracleGuide: () => void;
+  onUnlockAdvanced?: () => void;
 }
+
+const UNLOCK_TAP_COUNT = 5;
+const UNLOCK_WINDOW_MS = 3000;
 
 export const Header: React.FC<HeaderProps> = ({
   journalCount,
@@ -14,14 +18,29 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenJournal,
   onClearJournal,
   onOpenOracleGuide,
+  onUnlockAdvanced,
 }) => {
   const [confirmQuickClear, setConfirmQuickClear] = useState(false);
+  const badgeTapTimestampsRef = useRef<number[]>([]);
 
   useEffect(() => {
     if (journalCount === 0) {
       setConfirmQuickClear(false);
     }
   }, [journalCount]);
+
+  const handleNorufBadgeClick = () => {
+    if (!onUnlockAdvanced) return;
+    const now = Date.now();
+    const recent = badgeTapTimestampsRef.current.filter((ts) => now - ts <= UNLOCK_WINDOW_MS);
+    recent.push(now);
+    if (recent.length >= UNLOCK_TAP_COUNT) {
+      badgeTapTimestampsRef.current = [];
+      onUnlockAdvanced();
+      return;
+    }
+    badgeTapTimestampsRef.current = recent;
+  };
   return (
     <header className="no-print border-b border-obsidianBorder bg-obsidian/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-5">
@@ -104,10 +123,14 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">
-          <span className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-gold-bright">
+          <button
+            type="button"
+            onClick={handleNorufBadgeClick}
+            className="inline-flex cursor-default select-none items-center gap-1 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-gold-bright focus:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+          >
             <span aria-hidden="true">✦</span>
             <span>Noruf_Labs</span>
-          </span>
+          </button>
           <span aria-hidden="true">|</span>
           <span>
             <strong className="text-parchment/90">Autor:</strong> Norberto Urrea Falla

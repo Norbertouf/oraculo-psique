@@ -5,6 +5,7 @@ const SESSION_API_KEY_PREFIX = 'oraculo_psique_key_';
 const LOCAL_API_KEY_PREFIX = 'oraculo_psique_persisted_key_';
 const REMEMBER_FLAG_KEY = 'oraculo_psique_remember_key';
 const LAST_PROVIDER_KEY = 'oraculo_psique_last_provider';
+const BYOK_UNLOCKED_KEY = 'oraculo_psique_byok_unlocked';
 
 const VALID_PROVIDERS: readonly ProveedorLLM[] = [
   'openai',
@@ -100,6 +101,26 @@ export function getRememberKeyFlag(): boolean {
     return localStorage.getItem(REMEMBER_FLAG_KEY) === 'true';
   } catch {
     return false;
+  }
+}
+
+export function loadByokUnlocked(): boolean {
+  try {
+    return sessionStorage.getItem(BYOK_UNLOCKED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveByokUnlocked(unlocked: boolean): void {
+  try {
+    if (unlocked) {
+      sessionStorage.setItem(BYOK_UNLOCKED_KEY, 'true');
+    } else {
+      sessionStorage.removeItem(BYOK_UNLOCKED_KEY);
+    }
+  } catch {
+    // Ignorar errores de almacenamiento en navegación privada estricta
   }
 }
 
