@@ -46,7 +46,7 @@ export function generateLocalReading(
     throw new Error('Se requiere al menos una carta para generar la lectura local.');
   }
 
-  const preguntaLimpia = pregunta.trim() || 'tu consulta actual';
+  const preguntaLimpia = pregunta.trim() || 'la cuestión que guardas en silencio';
   const esJunguiano = enfoque === 'junguiano';
 
   if (cartas.length === 1) {

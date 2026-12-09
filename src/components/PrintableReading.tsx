@@ -48,8 +48,16 @@ export const PrintableReading: React.FC<PrintableReadingProps> = ({ lectura }) =
             : 'Tradición Mística (Pronóstico, Símbolos y Destino)'}
         </p>
         <p>
-          <strong>Consulta:</strong> &ldquo;{lectura.pregunta}&rdquo;
+          <strong>Consulta:</strong>{' '}
+          {lectura.pregunta.trim()
+            ? `“${lectura.pregunta}”`
+            : 'Consulta íntima en silencio (cuestión reservada)'}
         </p>
+        {lectura.extraidaEnSilencio && lectura.pregunta.trim() && (
+          <p className="text-xs italic text-neutral-700">
+            Cartas extraídas previamente en silencio (Azar verificado)
+          </p>
+        )}
       </section>
 
       <section className="mt-4 border-y border-neutral-300 py-3">

@@ -33,7 +33,14 @@ export function formatReadingAsMarkdown(lectura: LecturaResultado): string {
           ? 'IA de Cortesía (Noruf_Labs)'
           : `BYOK (${lectura.motorUsado.toUpperCase()})`
     }`,
-    `- **Consulta:** "${lectura.pregunta}"`,
+    `- **Consulta:** ${
+      lectura.pregunta.trim()
+        ? `"${lectura.pregunta.trim()}"`
+        : 'Consulta íntima en silencio (cuestión reservada)'
+    }`,
+    ...(lectura.extraidaEnSilencio && lectura.pregunta.trim()
+      ? ['- **Verificación del azar:** Cartas extraídas previamente en silencio (Azar verificado)']
+      : []),
     '',
     '## Arquetipos Convocados',
     cartasLista,

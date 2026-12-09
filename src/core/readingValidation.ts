@@ -1,13 +1,17 @@
-export const EMPTY_QUESTION_ERROR =
-  'Por favor, escribe tu pregunta o intención antes de barajar las cartas.';
+export const SILENT_CONSULTATION_LABEL = 'Consulta íntima en silencio (cuestión reservada)';
 
 /**
- * Valida que el usuario haya introducido una pregunta o intención no vacía
- * antes de permitir barajar o extraer cartas.
+ * Indica si la consulta se realiza en silencio (sin pregunta escrita previa).
  */
-export function validateQuestionForShuffle(pregunta: string): string | null {
-  if (!pregunta.trim()) {
-    return EMPTY_QUESTION_ERROR;
-  }
+export function isSilentQuestion(pregunta: string): boolean {
+  return pregunta.trim().length === 0;
+}
+
+/**
+ * Valida la pregunta antes de barajar.
+ * Se permite dejarla en blanco para realizar una consulta íntima en silencio
+ * y verificar la pureza del azar antes de revelar la cuestión.
+ */
+export function validateQuestionForShuffle(_pregunta: string): string | null {
   return null;
 }

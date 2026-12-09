@@ -160,7 +160,9 @@ export const JournalDrawer: React.FC<JournalDrawerProps> = ({
                       · {entry.enfoque === 'junguiano' ? 'Junguiano' : 'Místico'}
                     </p>
                     <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-parchment hover:text-gold-bright">
-                      &ldquo;{entry.pregunta}&rdquo;
+                      {entry.pregunta.trim()
+                        ? `“${entry.pregunta}”`
+                        : '🤫 Consulta íntima en silencio'}
                     </h3>
                   </button>
                   <button

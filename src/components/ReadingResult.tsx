@@ -53,6 +53,7 @@ interface ReadingResultProps {
   fallbackNotice: string | null;
   isSaved: boolean;
   onReinterpretar: (nuevoConfig: ConfiguracionOraculo) => void | Promise<void>;
+  onAdaptSilentQuestion?: (nuevaPregunta: string) => void | Promise<void>;
   onRetryByok: () => void;
   onOpenGuide: () => void;
   onSaveToJournal: () => void;
@@ -72,6 +73,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   fallbackNotice,
   isSaved,
   onReinterpretar,
+  onAdaptSilentQuestion,
   onRetryByok,
   onOpenGuide,
   onSaveToJournal,
@@ -88,6 +90,7 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
   const [showKey, setShowKey] = useState(false);
   const [draftConfig, setDraftConfig] = useState<ConfiguracionOraculo>(config);
   const [autoDetectedNotice, setAutoDetectedNotice] = useState<string | null>(null);
+  const [silentQuestionDraft, setSilentQuestionDraft] = useState('');
 
   useEffect(() => {
     setDraftConfig(config);
@@ -95,7 +98,10 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
 
   useEffect(() => {
     setShowFullReading(false);
-  }, [lectura?.id, lectura?.fechaIso]);
+    if (lectura?.pregunta.trim()) {
+      setSilentQuestionDraft('');
+    }
+  }, [lectura?.id, lectura?.fechaIso, lectura?.pregunta]);
 
   useEffect(() => {
     setShowReintAdvanced(advancedUnlocked);
@@ -269,10 +275,24 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
             &ldquo;{verdictHeadline}&rdquo;
           </p>
 
-          <p className="mt-4 text-xs text-muted">
-            Consulta:{' '}
-            <span className="italic text-parchment/80">&ldquo;{lectura.pregunta}&rdquo;</span>
-          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <p>
+              Consulta:{' '}
+              {lectura.pregunta.trim() ? (
+                <span className="italic text-parchment/80">&ldquo;{lectura.pregunta}&rdquo;</span>
+              ) : (
+                <span className="italic text-gold/85">
+                  🤫 Consulta íntima en silencio (cuestión reservada)
+                </span>
+              )}
+            </p>
+            {lectura.extraidaEnSilencio && lectura.pregunta.trim() && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] text-gold-bright">
+                <span aria-hidden="true">🔒</span>
+                <span>Cartas extraídas previamente en silencio (Azar verificado)</span>
+              </span>
+            )}
+          </div>
         </div>
       )}
 
@@ -476,6 +496,76 @@ export const ReadingResult: React.FC<ReadingResultProps> = ({
             </button>
           </div>
         </article>
+      )}
+
+      {/* 3B. TARJETA DE REVELACIÓN OPCIONAL TRAS CONSULTA EN SILENCIO */}
+      {lectura && !lectura.pregunta.trim() && cartas.length > 0 && onAdaptSilentQuestion && (
+        <section
+          aria-label="Revelar cuestión sobre estas mismas cartas"
+          className="rounded-2xl border border-gold/60 bg-gradient-to-b from-[#171a24] to-obsidian p-5 shadow-[0_0_24px_rgba(212,175,55,0.12)] sm:p-6"
+        >
+          <p className="font-serif text-base leading-relaxed text-gold-bright sm:text-lg">
+            🤫 Has consultado en silencio: tus cartas salieron al azar sin conocer tu cuestión.
+            ¿Quieres escribir ahora tu pregunta y adapto el significado Directo o Reflexivo de
+            estas mismas cartas?
+          </p>
+
+          <div className="mt-4 space-y-3">
+            <label htmlFor="silent-question-reveal" className="sr-only">
+              Escribe ahora tu pregunta reservada
+            </label>
+            <textarea
+              id="silent-question-reveal"
+              rows={2}
+              value={silentQuestionDraft}
+              disabled={isReinterpreting}
+              onChange={(e) => setSilentQuestionDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === 'Enter' &&
+                  !e.shiftKey &&
+                  silentQuestionDraft.trim() &&
+                  !isReinterpreting
+                ) {
+                  e.preventDefault();
+                  void onAdaptSilentQuestion(silentQuestionDraft);
+                }
+              }}
+              placeholder="Escribe ahora tu pregunta reservada..."
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="w-full resize-none rounded-xl border border-gold/40 bg-obsidian px-4 py-3 text-sm text-parchment placeholder:text-muted/60 focus:border-gold focus:outline-none disabled:opacity-60"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-mono text-[11px] text-gold/80">
+                Temperamento activo:{' '}
+                <strong className="text-gold-bright">
+                  {config.voz === 'reflexivo' ? '🕊️ Oráculo Reflexivo' : '⚖️ Oráculo Directo'}
+                </strong>
+              </span>
+
+              <button
+                type="button"
+                disabled={isReinterpreting || !silentQuestionDraft.trim()}
+                onClick={() => {
+                  void onAdaptSilentQuestion(silentQuestionDraft);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-bold text-obsidian shadow-md transition hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+              >
+                {isReinterpreting ? (
+                  <>
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-obsidian border-t-transparent" />
+                    Adaptando lectura...
+                  </>
+                ) : (
+                  'Adaptar lectura a mi cuestión (sin volver a barajar)'
+                )}
+              </button>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* 4. BARRA COMPACTA: REINTERPRETAR ESTA MISMA TIRADA */}

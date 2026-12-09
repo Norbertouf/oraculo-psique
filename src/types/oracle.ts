@@ -70,6 +70,7 @@ export interface LecturaResultado {
   id: string;
   fechaIso: string;
   pregunta: string;
+  extraidaEnSilencio?: boolean;
   enfoque: EnfoqueOraculo;
   voz?: VozOraculo;
   tipoTirada: TipoTirada;

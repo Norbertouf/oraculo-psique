@@ -48,9 +48,6 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
   const todasReveladas = cartas.length > 0 && cartas.every((c) => c.revelada);
 
   const handleBarajarClick = () => {
-    if (!pregunta.trim()) {
-      inputRef.current?.focus();
-    }
     onBarajar();
   };
 
@@ -129,6 +126,11 @@ export const ReadingRitual: React.FC<ReadingRitualProps> = ({
             </button>
           )}
         </div>
+
+        <p className="mt-2.5 text-xs leading-relaxed text-gold/85">
+          🔒 Intimidad y azar limpio: deja este espacio en blanco si quieres pensar tu pregunta en
+          silencio. Así comprobarás que las cartas salen al azar antes de revelar tu cuestión.
+        </p>
 
         {validationMsg && (
           <p role="alert" className="mt-2.5 text-xs font-medium text-amber-300">

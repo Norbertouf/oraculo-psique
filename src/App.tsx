@@ -3,7 +3,7 @@ import { drawArcanos } from './core/cryptoShuffle';
 import { FULL_DECK, getDeckByMode } from './core/deckData';
 import { generateLocalReading } from './core/localEngine';
 import { buildMasterPrompt } from './core/promptBuilder';
-import { validateQuestionForShuffle } from './core/readingValidation';
+import { isSilentQuestion, validateQuestionForShuffle } from './core/readingValidation';
 import { getLLMAdapter, resolveByokTargetForVoice } from './services/llm/llmFactory';
 import {
   generateCourtesyReading,
@@ -117,6 +117,7 @@ export function App(): React.ReactElement {
   const [newReadingSeq, setNewReadingSeq] = useState(0);
 
   const [pregunta, setPregunta] = useState('');
+  const [extraidaEnSilencio, setExtraidaEnSilencio] = useState(false);
   const [cartas, setCartas] = useState<CartaExtraida[]>([]);
   const [fase, setFase] = useState<'idle' | 'revelando' | 'generando' | 'resultado'>('idle');
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
@@ -169,10 +170,13 @@ export function App(): React.ReactElement {
       markdown: string,
       motorUsado: LecturaResultado['motorUsado'],
       overrideConfig?: Pick<ConfiguracionOraculo, 'enfoque' | 'tipoTirada' | 'voz'>,
+      overridePregunta?: string,
+      overrideSilent?: boolean,
     ): LecturaResultado => ({
       id: createReadingId(),
       fechaIso: new Date().toISOString(),
-      pregunta: pregunta.trim(),
+      pregunta: (overridePregunta !== undefined ? overridePregunta : pregunta).trim(),
+      extraidaEnSilencio: overrideSilent ?? extraidaEnSilencio,
       enfoque: overrideConfig?.enfoque ?? config.enfoque,
       voz: overrideConfig?.voz ?? config.voz,
       tipoTirada: overrideConfig?.tipoTirada ?? config.tipoTirada,
@@ -189,7 +193,7 @@ export function App(): React.ReactElement {
       })),
       markdown,
     }),
-    [config.enfoque, config.tipoTirada, config.voz, pregunta],
+    [config.enfoque, config.tipoTirada, config.voz, extraidaEnSilencio, pregunta],
   );
 
   const ejecutarLectura = useCallback(
@@ -255,8 +259,16 @@ export function App(): React.ReactElement {
   );
 
   const handleReinterpretar = useCallback(
-    async (nuevoConfig: ConfiguracionOraculo) => {
+    async (nuevoConfig: ConfiguracionOraculo, overridePregunta?: string) => {
       if (cartas.length === 0 || isReinterpreting) return;
+
+      const preguntaEfectiva = (overridePregunta !== undefined ? overridePregunta : pregunta).trim();
+      const fueSilenciosa =
+        extraidaEnSilencio || (overridePregunta !== undefined && isSilentQuestion(pregunta));
+
+      if (overridePregunta !== undefined) {
+        setPregunta(preguntaEfectiva);
+      }
 
       saveApiKey(nuevoConfig.proveedor, nuevoConfig.apiKey, nuevoConfig.recordarClave);
       setConfig(nuevoConfig);
@@ -271,13 +283,25 @@ export function App(): React.ReactElement {
         const missingApiKey = nuevoConfig.motor === 'byok' && !nuevoConfig.apiKey.trim();
         if (missingApiKey && isCourtesyAvailable()) {
           try {
-            const prompt = buildMasterPrompt(pregunta, nuevoConfig.enfoque, cartas, nuevoConfig.voz);
+            const prompt = buildMasterPrompt(
+              preguntaEfectiva,
+              nuevoConfig.enfoque,
+              cartas,
+              nuevoConfig.voz,
+            );
             const { text, remaining } = await generateCourtesyReading(prompt, nuevoConfig.voz);
-            const res = buildLecturaObject(cartas, text, 'courtesy', {
-              enfoque: nuevoConfig.enfoque,
-              tipoTirada: tipoActual,
-              voz: nuevoConfig.voz,
-            });
+            const res = buildLecturaObject(
+              cartas,
+              text,
+              'courtesy',
+              {
+                enfoque: nuevoConfig.enfoque,
+                tipoTirada: tipoActual,
+                voz: nuevoConfig.voz,
+              },
+              preguntaEfectiva,
+              fueSilenciosa,
+            );
             setLecturaActual(res);
             setFallbackNotice(
               `Lectura de cortesía con IA (${remaining} de 10 restantes en este dispositivo).`,
@@ -297,26 +321,45 @@ export function App(): React.ReactElement {
                 : 'No se introdujo API Key: lectura generada con el Motor Local Gratuito.',
             );
           }
-          const md = generateLocalReading(pregunta, nuevoConfig.enfoque, cartas);
-          const res = buildLecturaObject(cartas, md, 'local', {
-            enfoque: nuevoConfig.enfoque,
-            tipoTirada: tipoActual,
-            voz: nuevoConfig.voz,
-          });
+          const md = generateLocalReading(preguntaEfectiva, nuevoConfig.enfoque, cartas);
+          const res = buildLecturaObject(
+            cartas,
+            md,
+            'local',
+            {
+              enfoque: nuevoConfig.enfoque,
+              tipoTirada: tipoActual,
+              voz: nuevoConfig.voz,
+            },
+            preguntaEfectiva,
+            fueSilenciosa,
+          );
           setLecturaActual(res);
           setIsSaved(false);
           return;
         }
 
-        const prompt = buildMasterPrompt(pregunta, nuevoConfig.enfoque, cartas, nuevoConfig.voz);
+        const prompt = buildMasterPrompt(
+          preguntaEfectiva,
+          nuevoConfig.enfoque,
+          cartas,
+          nuevoConfig.voz,
+        );
         const target = resolveByokTargetForVoice(nuevoConfig, loadApiKey);
         const adapter = getLLMAdapter(target.provider);
         const md = await adapter.generate(prompt, target.apiKey, target.model);
-        const res = buildLecturaObject(cartas, md, target.provider, {
-          enfoque: nuevoConfig.enfoque,
-          tipoTirada: tipoActual,
-          voz: nuevoConfig.voz,
-        });
+        const res = buildLecturaObject(
+          cartas,
+          md,
+          target.provider,
+          {
+            enfoque: nuevoConfig.enfoque,
+            tipoTirada: tipoActual,
+            voz: nuevoConfig.voz,
+          },
+          preguntaEfectiva,
+          fueSilenciosa,
+        );
         setLecturaActual(res);
         setIsSaved(false);
       } catch (err) {
@@ -329,7 +372,16 @@ export function App(): React.ReactElement {
         setIsReinterpreting(false);
       }
     },
-    [buildLecturaObject, cartas, isReinterpreting, pregunta],
+    [buildLecturaObject, cartas, extraidaEnSilencio, isReinterpreting, pregunta],
+  );
+
+  const handleAdaptSilentQuestion = useCallback(
+    async (nuevaPregunta: string) => {
+      const trimmed = nuevaPregunta.trim();
+      if (!trimmed || cartas.length === 0 || isReinterpreting) return;
+      await handleReinterpretar(config, trimmed);
+    },
+    [cartas.length, config, handleReinterpretar, isReinterpreting],
   );
 
   const handleBarajar = () => {
@@ -344,6 +396,7 @@ export function App(): React.ReactElement {
     setFallbackNotice(null);
     setLecturaActual(null);
     setIsSaved(false);
+    setExtraidaEnSilencio(isSilentQuestion(pregunta));
 
     const mazoActivo = getDeckByMode(config.tipoMazo);
     const extraidas = drawArcanos(mazoActivo, config.tipoTirada, config.permitirInvertidas);
@@ -380,6 +433,7 @@ export function App(): React.ReactElement {
       permitirInvertidas: false,
     }));
     setPregunta('');
+    setExtraidaEnSilencio(false);
     setCartas([]);
     setLecturaActual(null);
     setApiError(null);
@@ -391,6 +445,7 @@ export function App(): React.ReactElement {
   };
 
   const handleModifyQuestion = () => {
+    setExtraidaEnSilencio(false);
     setCartas([]);
     setLecturaActual(null);
     setApiError(null);
@@ -424,6 +479,7 @@ export function App(): React.ReactElement {
       };
     });
     setPregunta(entry.pregunta);
+    setExtraidaEnSilencio(Boolean(entry.extraidaEnSilencio || isSilentQuestion(entry.pregunta)));
     setCartas(reconstructed);
     setLecturaActual(entry);
     setApiError(null);
@@ -483,6 +539,7 @@ export function App(): React.ReactElement {
             fallbackNotice={fallbackNotice}
             isSaved={isSaved}
             onReinterpretar={handleReinterpretar}
+            onAdaptSilentQuestion={handleAdaptSilentQuestion}
             onRetryByok={() => {
               void handleReinterpretar(config);
             }}
